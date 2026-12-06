@@ -181,6 +181,44 @@ router.post('/orders', async (req, res) => {
     }
 });
 
+router.post('/webhooks/xendit', async (req, res) => {
+    try{
+        const { external_id, status } = req.body;
+        
+        if (!external_id || !status ) {
+            return res.status(400).json({ message: "Payload tidak lengkap" });
+        }
+
+        let status_order = "Pending";
+        if(status === "PAID"){
+            status_order = "Paid";
+        } else if (status === "EXPIRED") {
+            status_order = "Expired";
+        }
+
+        const update_order = await Order.findOneAndUpdate(
+            { order_id: external_id },
+            { $set: { status: status_order } },
+            { new: true }
+        );
+
+        if (!update_order){
+            return res.status(404).json({ message: "Order tidak di temukan" });
+        }
+
+        return res.status(200).json({
+            message: "Webhook di terima dan status order di perbarui",
+            order_id: update_order.order_id,
+            status: update_order.status
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: "Gagal memproses webhook",
+            error: error.message
+        });
+    }
+});
+
 router.get('/orders/:order_id', async (req, res) => {
     try{
         const { order_id } = req.params;
