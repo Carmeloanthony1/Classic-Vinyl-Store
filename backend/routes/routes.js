@@ -5,6 +5,7 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { verify_token } = require("../middleware/auth");
 const { customAlphabet } = require("nanoid");
+const { invoice } = require("../helper/paymentgateway");
 const passport = require("passport"); 
 //buat jadi object, soalnya kita akan pakai di banyak fungsi nantinya
 const User = require("../models/User");
@@ -160,11 +161,21 @@ router.post('/orders', async (req, res) => {
         });
         await new_order.save();
 
-        res.status(201).json({
-            message: "Order berhasil dibuat",
+        const payload = {
+            external_id: order_id,
+            amount: final_price,
+            description: `Pembayaran Order ${order_id}`,
+        };
+
+        const invoices = await invoice(payload);
+
+        res.status(200).json({
+            message: "Order berhasil di buat",
             order_id: order_id,
-            total_price: final_price
+            total_price: final_price,
+            invoice_url: invoices.invoice_url
         });
+
     } catch (error) {
         res.status(500).json({ message: "Gagal order", error: error.message });
     }
