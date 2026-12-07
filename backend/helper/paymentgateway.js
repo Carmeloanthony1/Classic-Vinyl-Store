@@ -10,15 +10,15 @@ function basic_auth_header(){
     //aturan basic auth adalah username:password, tapi disini passwordnya kosong
 }
 
-async function create_VA({ external_id, bank_code, name, expected_amount}){
+async function BCAcreate_VA({ external_id, bank_code, name, expected_amount}){
     const secretkey = process.env.XENDIT_SECRET_KEY;
     const expirationDate = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
 
-    const response = await axios.port(
+    const { data } = await axios.port(
         "https://api.xendit.co/callback_virtual_accounts",
         {
             external_id,
-            bank_code,
+            bank_code: "BCA",
             name,
             is_closed:true,
             is_single_use:true, 
@@ -33,7 +33,13 @@ async function create_VA({ external_id, bank_code, name, expected_amount}){
         }
     );
 
-    return response.data;
+    return {
+        bank_code: data.bank_code,
+        account_number: data.account_number,
+        account_name: data.name,
+        expected_amount: data.expected_amount,
+        expiration_date: data.expiration_date
+    };
 }
 
 module.exports = { create_VA };

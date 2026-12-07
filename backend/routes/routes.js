@@ -5,7 +5,7 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { verify_token } = require("../middleware/auth");
 const { customAlphabet } = require("nanoid");
-const { invoice } = require("../helper/paymentgateway");
+const { BCAcreate_VA } = require("../helper/paymentgateway");
 const passport = require("passport"); 
 //buat jadi object, soalnya kita akan pakai di banyak fungsi nantinya
 const User = require("../models/User");
@@ -43,6 +43,13 @@ const order_schema = new mongoose.Schema({
         }
     ],
     total_price: Number,
+    payment_info: {
+        bank_code: String, 
+        account_number: String,
+        account_name: String,
+        expected_amount: Number,
+        expiration_date: Date
+    },
     status: { type: String, default: "Pending" },
     created: { type: Date, default: Date.now }
 });
@@ -128,6 +135,12 @@ router.post('/orders', async (req, res) => {
         const product_Name = await Product.find({ _id: { $in: product_id }});
         const productMap = new Map(product_Name.map((p) => [String(p._id), p]));
 
+        const VA_info = await BCAcreate_VA({
+            external_id: order_id,
+            name: customer_name,
+            expected_amount: final_price
+        });
+
         let totalprice = 0;
         const order_item = [];
 
@@ -156,10 +169,12 @@ router.post('/orders', async (req, res) => {
         const order_id = `ORD-${generate_id()}`;
 
         const new_order = new Order({
-            order_id: order_id,
+            order_id,
             items: order_item,
-            total_price: final_price
+            total_price: final_price,
+            payment_info: VA_info
         });
+        
         await new_order.save();
 
         const payload = {
@@ -174,7 +189,7 @@ router.post('/orders', async (req, res) => {
             message: "Order berhasil di buat",
             order_id: order_id,
             total_price: final_price,
-            invoice_url: invoices.invoice_url
+            payment_info: new_order.payment_info
         });
 
     } catch (error) {
@@ -194,33 +209,36 @@ function verifyXenditToken(req, res, next) {
 
 router.post('/webhooks/xendit', verifyXenditToken, async (req, res) => {
     try{
-        const { external_id, status } = req.body;
+        const { external_id, status, payment_id, amount } = req.body;
 
         if (!external_id || !status ) {
             return res.status(400).json({ message: "Payload tidak lengkap" });
         }
 
-        let status_order = "Pending";
-        if(status === "PAID"){
-            status_order = "Paid";
-        } else if (status === "EXPIRED") {
-            status_order = "Expired";
+        const order = await Order.findOne({ order_id: external_id });
+        if(!order){
+            return res.status(404).json({ message: "Order tidak di temukan" });
+        }
+        if (order.status === "Paid") {
+            return res.status(200).json({
+                message: "Order sudah Paid sebelumnya",
+                order_id: order.order_id,
+                status: order.status
+            });
         }
 
-        const update_order = await Order.findOneAndUpdate(
-            { order_id: external_id },
-            { $set: { status: status_order } },
-            { new: true }
-        );
-
-        if (!update_order){
-            return res.status(404).json({ message: "Order tidak di temukan" });
+        if (payment_id || typeof amount === "number" || status === "PAID") {
+            order.status = "Paid";
+            await order.save();
+        } else if (status === "EXPIRED") {
+            order.status = "Expired";
+            await order.save();
         }
 
         return res.status(200).json({
             message: "Webhook di terima dan status order di perbarui",
-            order_id: update_order.order_id,
-            status: update_order.status
+            order_id: order.order_id,
+            status: order.status
         });
     } catch (error) {
         return res.status(500).json({
