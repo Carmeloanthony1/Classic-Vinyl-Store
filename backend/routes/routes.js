@@ -36,7 +36,7 @@ const order_schema = new mongoose.Schema({
     user_id: String,
     items: [
         {
-            product_id: { type: mongoose.Schema.Types.ObjectId, ref: "product"},
+            product_id: { type: mongoose.Schema.Types.ObjectId, ref: "Product"},
             quantity: Number,
             price: Number,
             total: Number
@@ -46,6 +46,7 @@ const order_schema = new mongoose.Schema({
     status: { type: String, default: "Pending" },
     created: { type: Date, default: Date.now }
 });
+
 const generate_id = customAlphabet('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', 11);
 
 const Product = mongoose.model('Product', products_schema, "products");
@@ -181,10 +182,20 @@ router.post('/orders', async (req, res) => {
     }
 });
 
-router.post('/webhooks/xendit', async (req, res) => {
+function verifyXenditToken(req, res, next) {
+    const callbacktoken = req.headers["x-callback-token"];
+    const envToken = process.env.XENDIT_CALLBACK_TOKEN;
+
+    if (!envToken || callbacktoken?.trim() !== envToken.trim()) {
+        return res.status(401).json({ message: "Token webhook tidak valid" });
+    }
+    next();
+}
+
+router.post('/webhooks/xendit', verifyXenditToken, async (req, res) => {
     try{
         const { external_id, status } = req.body;
-        
+
         if (!external_id || !status ) {
             return res.status(400).json({ message: "Payload tidak lengkap" });
         }
