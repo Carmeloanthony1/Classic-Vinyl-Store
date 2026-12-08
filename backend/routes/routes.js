@@ -126,22 +126,16 @@ router.get('/products/:id/songs', async (req, res) => {
 
 router.post('/orders', async (req, res) => {
     try {
-        const { items } = req.body;
+        const { items, customer_name } = req.body;
 
         if (!Array.isArray(items) || items.length === 0){
             return res.status(400).json({message: "Barang tidak boleh kosong"})
         }
+
         const product_id = items.map((item) => item.product_id);
         const product_Name = await Product.find({ _id: { $in: product_id }});
         const productMap = new Map(product_Name.map((p) => [String(p._id), p]));
 
-        const VA_info = await BCAcreate_VA({
-            external_id: order_id,
-            name: customer_name,
-            expected_amount: final_price
-        });
-
-        let totalprice = 0;
         const order_item = [];
 
         for (const item of items){
@@ -168,6 +162,12 @@ router.post('/orders', async (req, res) => {
         const final_price = order_item.reduce((sum, item) => sum + item.total, 0);
         const order_id = `ORD-${generate_id()}`;
 
+        const VA_info = await BCAcreate_VA({
+            external_id: order_id,
+            name: customer_name,
+            expected_amount: final_price
+        });
+
         const new_order = new Order({
             order_id,
             items: order_item,
@@ -176,14 +176,6 @@ router.post('/orders', async (req, res) => {
         });
         
         await new_order.save();
-
-        const payload = {
-            external_id: order_id,
-            amount: final_price,
-            description: `Pembayaran Order ${order_id}`,
-        };
-
-        const invoices = await invoice(payload);
 
         res.status(200).json({
             message: "Order berhasil di buat",
@@ -216,9 +208,11 @@ router.post('/webhooks/xendit', verifyXenditToken, async (req, res) => {
         }
 
         const order = await Order.findOne({ order_id: external_id });
+
         if(!order){
             return res.status(404).json({ message: "Order tidak di temukan" });
         }
+        
         if (order.status === "Paid") {
             return res.status(200).json({
                 message: "Order sudah Paid sebelumnya",

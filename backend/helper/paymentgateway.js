@@ -42,5 +42,5 @@ async function BCAcreate_VA({ external_id, bank_code, name, expected_amount}){
     };
 }
 
-module.exports = { create_VA };
+module.exports = { BCAcreate_VA };
 //fungsinya di export biar bisa di tangkep ke file lain
