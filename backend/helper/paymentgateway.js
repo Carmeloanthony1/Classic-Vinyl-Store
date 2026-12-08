@@ -1,3 +1,5 @@
+const axios = require("axios");
+
 function basic_auth_header(){
     const secretkey = process.env.XENDIT_KEY;
     if(!secretkey){
@@ -14,7 +16,7 @@ async function BCAcreate_VA({ external_id, bank_code, name, expected_amount}){
     const secretkey = process.env.XENDIT_SECRET_KEY;
     const expirationDate = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
 
-    const { data } = await axios.port(
+    const { data } = await axios.post(
         "https://api.xendit.co/callback_virtual_accounts",
         {
             external_id,

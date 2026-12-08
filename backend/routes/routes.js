@@ -147,7 +147,6 @@ router.post('/orders', async (req, res) => {
             }
             const quantity = Math.max(1, Number(item.quantity) || 1);
             const total = product.price * quantity;
-            totalprice += total;
 
             order_item.push({
                 product_id: product._id,
