@@ -52,7 +52,7 @@ async function createQRIS ({ external_id, amount}){
             external_id,
             type: "DYNAMIC",
             currency: "IDR",
-            amount,
+            amount: expected_amount,
 
             //dikemudian hari bikin jadi bisa banyak currency
             expiration_date: expirationDate
@@ -73,6 +73,22 @@ async function createQRIS ({ external_id, amount}){
         amount: data.amount,
         expiration_date: data.expirationDate
     };
+}
+
+const PAYMENT_HANDLER = {
+    BCA: BCAcreate_VA,
+    QRIS: createQRIS
+};
+
+async function createPayment(method, payload){
+    const normalizedMethod = String(method || "BCA").toUpperCase();
+    const handler = PAYMENT_HANDLER[normalizedMethod];
+
+    if(!handler){
+        throw new Error(`Metode pembayaran '${method}' belum didukung (gunakan BCA/QRIS)`);
+    }
+
+    return await handler(payload);
 }
 
 module.exports = { BCAcreate_VA, createQRIS };

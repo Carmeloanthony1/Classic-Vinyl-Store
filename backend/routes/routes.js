@@ -5,7 +5,7 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { verify_token } = require("../middleware/auth");
 const { customAlphabet } = require("nanoid");
-const { BCAcreate_VA } = require("../helper/paymentgateway");
+const { createPayment } = require("../helper/paymentgateway");
 const { parse_webhook } = require("../helper/parse_webhook");
 const passport = require("passport"); 
 //buat jadi object, soalnya kita akan pakai di banyak fungsi nantinya
