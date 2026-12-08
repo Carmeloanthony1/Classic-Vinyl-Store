@@ -44,5 +44,36 @@ async function BCAcreate_VA({ external_id, bank_code, name, expected_amount}){
     };
 }
 
-module.exports = { BCAcreate_VA };
+async function createQRIS ({ external_id, amount}){
+    const expirationDate = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+    const { data } = await axios.post(
+        "https://api.xendit.co/qr_codes",
+        {
+            external_id,
+            type: "DYNAMIC",
+            currency: "IDR",
+            amount,
+
+            //dikemudian hari bikin jadi bisa banyak currency
+            expiration_date: expirationDate
+        },
+        {
+            headers: {
+                Authorization: basic_auth_header(),
+                "Content-Type": "application/json",
+                "api-version": "2022-07-31"
+            }
+        }
+    );
+
+    return {
+        method: "QRIS",
+        qr_id: data.id,
+        qr_string: data.qr_string,
+        amount: data.amount,
+        expiration_date: data.expirationDate
+    };
+}
+
+module.exports = { BCAcreate_VA, createQRIS };
 //fungsinya di export biar bisa di tangkep ke file lain
