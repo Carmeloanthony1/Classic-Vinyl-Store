@@ -127,7 +127,7 @@ router.get('/products/:id/songs', async (req, res) => {
 
 router.post('/orders', async (req, res) => {
     try {
-        const { items, customer_name } = req.body;
+        const { items, customer_name, payment_method = "BCA" } = req.body;
 
         if (!Array.isArray(items) || items.length === 0){
             return res.status(400).json({message: "Barang tidak boleh kosong"})
@@ -162,7 +162,7 @@ router.post('/orders', async (req, res) => {
         const final_price = order_item.reduce((sum, item) => sum + item.total, 0);
         const order_id = `ORD-${generate_id()}`;
 
-        const VA_info = await BCAcreate_VA({
+        const payment_info = await createPayment(payment_method, {
             external_id: order_id,
             name: customer_name,
             expected_amount: final_price
@@ -172,7 +172,7 @@ router.post('/orders', async (req, res) => {
             order_id,
             items: order_item,
             total_price: final_price,
-            payment_info: VA_info
+            payment_info
         });
         
         await new_order.save();
