@@ -91,5 +91,5 @@ async function createPayment(method, payload){
     return await handler(payload);
 }
 
-module.exports = { BCAcreate_VA, createQRIS };
+module.exports = { BCAcreate_VA, createQRIS, createPayment };
 //fungsinya di export biar bisa di tangkep ke file lain
