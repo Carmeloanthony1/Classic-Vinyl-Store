@@ -52,8 +52,7 @@ async function createQRIS ({ external_id, amount}){
             external_id,
             type: "DYNAMIC",
             currency: "IDR",
-            amount: expected_amount,
-
+            amount,
             //dikemudian hari bikin jadi bisa banyak currency
             expiration_date: expirationDate
         },
@@ -71,7 +70,7 @@ async function createQRIS ({ external_id, amount}){
         qr_id: data.id,
         qr_string: data.qr_string,
         amount: data.amount,
-        expiration_date: data.expirationDate
+        expiration_date: data.expiration_date
     };
 }
 
