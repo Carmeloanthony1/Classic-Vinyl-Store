@@ -264,6 +264,50 @@ router.get('/orders/:order_id', async (req, res) => {
     }
 });
 
+router.post('/orders/:order_id/pay-bca', async (req, res) => {
+    try {
+        const { order_id } = req.params;
+        const { customer_name } = req.body || {};
+
+        const order = await Order.findOne({ order_id });
+        if(!order){
+            return res.status(404).json({message: "Order tidak di temukan"})
+        }
+
+        if(order.payment_info?.account_number){
+            return res.status(200).json({
+                message: "VA BCA sudah tersedia",
+                order_id: order.order_id,
+                total_price: order.total_price,
+                payment_info: order.payment_info,
+                status: order.status
+            });
+        }
+
+        const payment_info = await createPayment("BCA", {
+            external_id: order.order_id,
+            name: customer_name || "Customer CVS",
+            expected_amount: Number(order.total_price)
+        });
+
+        order.payment_info = payment_info;
+        await order.save();
+
+        return res.status(200).json({
+            message: "VA BCA berhasil dibuat",
+            order_id: order.order_id,
+            total_price: order.total_price,
+            payment_info: order.payment_info,
+            status: order.status
+        });
+    } catch (error){
+        return res.status(500).json({
+            message: "Gagal membuat VA BCA",
+            error: error.message
+        });
+    }
+});
+
 router.post('/signup', async (req, res) => {
     try {
         const { name, email, password } = req.body;
