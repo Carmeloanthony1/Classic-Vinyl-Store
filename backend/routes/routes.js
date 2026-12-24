@@ -222,7 +222,18 @@ router.post('/webhooks/xendit', verifyXenditToken, async (req, res) => {
             });
         }
 
-        if (payment_id || typeof amount === "number" || status === "PAID") {
+        const expectedAmount = Number(order.payment_info?.expected_amount ?? order.total_price);
+
+        if (status === "PAID") {
+
+            if (typeof amount !== "number" || Number(amount) !== expectedAmount) {
+                return res.status(400).json({
+                    message: "Nominal pembayaran tidak sesuai dengan total tagihan",
+                    expected_amount: expectedAmount,
+                    received_amount: amount,
+                });
+            }
+            
             order.status = "Paid";
             await order.save();
         } else if (status === "EXPIRED") {

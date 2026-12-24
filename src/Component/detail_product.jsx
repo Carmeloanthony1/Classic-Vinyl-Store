@@ -70,10 +70,21 @@ export default function Detail() {
     const order = async () => {
         setIsprocess(true);
         try {
+            const productId = product?._id || product?.id || id;
+            const qty = Math.max(1, Number(quantity) || 1);
+
             const response = await fetch("http://localhost:8000/api/orders", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ product_id: id, quantity: quantity })
+                body: JSON.stringify({ 
+                    items: [
+                        {
+                            product_id: id, 
+                            quantity: quantity 
+                        }
+                    ],
+                    customer_name : "Customer CVS"
+                })
             });
 
             const data = await response.json();
