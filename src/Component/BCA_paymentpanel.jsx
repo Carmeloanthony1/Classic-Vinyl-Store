@@ -81,21 +81,10 @@ export default function Bca_Paymentpanel({
               {vaInfo.bank_code || "BCA"} Virtual Account
             </span>
             <span
-              className={
-                isPaid
-                  ? "rounded bg-[#4a3222] px-2.5 py-0.5 text-xs font-semibold text-white"
-                  : "rounded bg-[#eadfce] px-2 py-0.5 text-xs font-medium text-[#4a3222]"
-              }
-            >
-              {isPaid ? "Paid" : "Menunggu Pembayaran"}
-            </span>
+              className="rounded bg-[#eadfce] px-2 py-0.5 text-xs font-medium text-[#4a3222]"
+            >Menunggu Pembayaran</span>
           </div>
-          
-          {isPaid ? (
-            <div className="flex w-full items-center justify-center rounded-xl bg-[#4a3222] px-6 py-8 text-white shadow-sm">
-              <span className="text-lg font-semibold tracking-wide">Paid</span>
-            </div>
-          ) : (
+            
             <div className="w-full ...">
               <div className="flex items-center justify-between rounded-lg border border-[#dcc8b2] bg-white px-3 py-2">
             <div>
@@ -127,8 +116,6 @@ export default function Bca_Paymentpanel({
               )}
             </div>
           </div>
-          )}
-          
         </div>
       )}
     </div>
