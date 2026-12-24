@@ -17,7 +17,8 @@ export default function BuySingle(){
     const [orderData, setOrderData] = useState(null);
     const [product, setProduct] = useState(null);
     const [loading, setLoading] = useState(true);
-
+    const isPaid = orderData?.status?.toLowerCase() === "paid";
+    
     useEffect(() => {
         const fetch_product = async () => {
             setLoading(true);
@@ -57,7 +58,6 @@ export default function BuySingle(){
         <div className="relative w-full min-h-screen overflow-hidden flex items-center justify-center p-4 font-sans">
             <img className="absolute w-full h-full inset-0 z-0 object-cover" src="/background_payment.webp" alt="background"/>
             
-            {/* PERBAIKAN: Bersihkan class w-[55%] w-full yang bentrok */}
             <div className="bg-[#fcf9f2] rounded-3xl flex flex-col z-10 w-full max-w-lg shadow-2xl overflow-hidden">
                 
                 {/* Header Modal */}
@@ -75,8 +75,20 @@ export default function BuySingle(){
 
                 <div className="p-6 md:p-8 flex flex-col gap-6">
                     
-                   <div className="bg-[#fee7d1] rounded-xl text-black p-4 flex flex-col gap-1 border border-[#f0d8bc]">
-                        <h2 className="font-bold text-lg text-gray-600">Total Pembayaran</h2>
+                    {/* Kotak Ringkasan + Badge Status */}
+                    <div className="bg-[#fee7d1] rounded-xl text-black p-4 flex flex-col gap-1 border border-[#f0d8bc]">
+                        <div className="flex items-center justify-between gap-2">
+                            <h2 className="font-bold text-lg text-gray-600">Total Pembayaran</h2>
+                            <span
+                                className={
+                                    isPaid
+                                        ? "rounded bg-[#5c3a21] px-2.5 py-0.5 text-xs font-semibold text-white"
+                                        : "rounded bg-[#eadfce] px-2.5 py-0.5 text-xs font-medium text-[#5c3a21]"
+                                }
+                            >
+                                {isPaid ? "Paid" : "Menunggu Pembayaran"}
+                            </span>
+                        </div>
                         <h1 className="font-bold text-3xl">Rp {totalprice.toLocaleString('id-ID')}</h1>
                         {order_id && <p className="text-sm text-gray-500 mt-1">Order ID : {order_id}</p>}
 
@@ -92,55 +104,66 @@ export default function BuySingle(){
                         )}
                     </div>
 
-                    <div className="flex flex-col gap-4">
-                        <div>
-                            <h1 className="text-2xl font-bold text-gray-900">Metode Pembayaran</h1>
-                            <h3 className="text-sm text-gray-500">Pilih metode pembayaran yang ingin dilakukan</h3>
+                    {/* AREA BAWAH: Kalau Paid tampil banner penuh, kalau belum tampil pilihan metode + panel/tombol */}
+                    {isPaid ? (
+                        <div className="w-full rounded-xl bg-[#5c3a21] text-white py-8 px-6 text-center font-bold text-xl tracking-wide shadow-md">
+                            Paid
                         </div>
-                        
-                        <div className="flex flex-col gap-3">
-                            {payment_method.map((method) => (
-                                <label 
-                                    key={method.id}
-                                    className={`flex items-center gap-4 p-4 rounded-xl cursor-pointer border-2 transition-all duration-200 ${
-                                        selected_payment === method.id 
-                                        ? "border-[#dfb58d] bg-[#dfb58d]/10" 
-                                        : "border-gray-200 hover:border-gray-300 bg-white"
-                                    }`}
+                    ) : (
+                        <>
+                            <div className="flex flex-col gap-4">
+                                <div>
+                                    <h1 className="text-2xl font-bold text-gray-900">Metode Pembayaran</h1>
+                                    <h3 className="text-sm text-gray-500">Pilih metode pembayaran yang ingin dilakukan</h3>
+                                </div>
+                                
+                                <div className="flex flex-col gap-3">
+                                    {payment_method.map((method) => (
+                                        <label 
+                                            key={method.id}
+                                            className={`flex items-center gap-4 p-4 rounded-xl cursor-pointer border-2 transition-all duration-200 ${
+                                                selected_payment === method.id 
+                                                ? "border-[#dfb58d] bg-[#dfb58d]/10" 
+                                                : "border-gray-200 hover:border-gray-300 bg-white"
+                                            }`}
+                                        >
+                                            <input 
+                                                type="radio" 
+                                                name="payment" 
+                                                value={method.id}
+                                                checked={selected_payment === method.id}
+                                                onChange={(e) => setSelected_payment(e.target.value)}
+                                                className="w-5 h-5 accent-[#dfb58d]"
+                                            />
+                                            
+                                            <img src={method.img} alt={method.name} className="w-16 h-10 object-contain bg-white rounded p-1 border" />
+                                            
+                                            <div>
+                                                <p className="font-bold text-gray-900">{method.name}</p>
+                                                <p className="text-sm text-gray-500">{method.description}</p>
+                                            </div>
+                                        </label>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {selected_payment === "bca" ? (
+                                <Bca_Paymentpanel 
+                                    orderId={order_id || orderData?.order_id}
+                                    totalAmount={totalprice}
+                                    initialPaymentInfo={orderData?.payment_info || null}
+                                />
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={() => alert(`Lanjut ke pembayaran via ${selected_payment}`)}
+                                    className="w-full bg-[#dfb58d] hover:bg-[#cda37b] text-white font-bold text-lg py-4 rounded-xl transition-all shadow-lg mt-2"
                                 >
-                                    <input 
-                                        type="radio" 
-                                        name="payment" 
-                                        value={method.id}
-                                        checked={selected_payment === method.id}
-                                        onChange={(e) => setSelected_payment(e.target.value)}
-                                        className="w-5 h-5 accent-[#dfb58d]"
-                                    />
-                                    
-                                    <img src={method.img} alt={method.name} className="w-16 h-10 object-contain bg-white rounded p-1 border" />
-                                    
-                                    <div>
-                                        <p className="font-bold text-gray-900">{method.name}</p>
-                                        <p className="text-sm text-gray-500">{method.description}</p>
-                                    </div>
-                                </label>
-                            ))}
-                        </div>
-                    </div>
-                    {selected_payment === "bca" ? (
-                        <Bca_Paymentpanel 
-                            orderId={order_id || orderData?.order_id}
-                            totalAmount={totalprice}
-                            initialPaymentInfo={orderData?.payment_info || null}/>
-                        ) : (
-                        <button
-                            type="button"
-                            onClick={() => alert(`Lanjut ke pembayaran via ${selected_payment}`)}
-                            className="w-full bg-[#dfb58d] hover:bg-[#cda37b] text-white font-bold text-lg py-4 rounded-xl transition-all shadow-lg mt-2"
-                        >
-                            Bayar Sekarang
-                        </button>
-                        )}
+                                    Bayar Sekarang
+                                </button>
+                            )}
+                        </>
+                    )}
                 </div>
             </div>
         </div>
