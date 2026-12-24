@@ -8,6 +8,9 @@ export default function Bca_Paymentpanel({
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [copied, setCopied] = useState(false);
+    const [orderStatus, setOrderStatus] = useState("Pending");
+    const isPaid = orderStatus?.toLowerCase() === "paid";
+
 
     async function handleCreateBCAVA() {
         setError("");
@@ -15,8 +18,8 @@ export default function Bca_Paymentpanel({
         setLoading(true);
 
         try {
-            const response = await fetch(`${apiBaseUrl}/orders`, {
-                method: POST,
+            const response = await fetch(`${apiBaseUrl}/orders/${orderId}/pay-bca`, {
+                method: "POST",
                 headers: { "Content-Type":"application/json",},
                 body: JSON.stringify({
                     order_id: orderId,
@@ -32,7 +35,7 @@ export default function Bca_Paymentpanel({
                 throw new Error(data.message || "Gagal membuat virtual account BCA");
             }
             
-            setVainfo(data.payment_info || data);
+            setVaInfo(data.payment_info || data);
         } catch (err) {
             setError(err.message || "Terjadi kesalahan saat memproses pembayaran");
         } finally {
@@ -51,8 +54,7 @@ export default function Bca_Paymentpanel({
         }
     }
 
-    const displayamount = Number(vaInfo?.expected_amount ?? totalAmount ?? 0).toLocaleString("id-ID");
-
+    const displayAmount = Number(vaInfo?.expected_amount ?? totalAmount ?? 0).toLocaleString("id-ID");
     return (
     <div className="mt-4 space-y-3">
       {!vaInfo && (
@@ -78,41 +80,55 @@ export default function Bca_Paymentpanel({
             <span className="font-semibold">
               {vaInfo.bank_code || "BCA"} Virtual Account
             </span>
-            <span className="rounded bg-[#eadfce] px-2 py-0.5 text-xs font-medium">
-              Menunggu Pembayaran
+            <span
+              className={
+                isPaid
+                  ? "rounded bg-[#4a3222] px-2.5 py-0.5 text-xs font-semibold text-white"
+                  : "rounded bg-[#eadfce] px-2 py-0.5 text-xs font-medium text-[#4a3222]"
+              }
+            >
+              {isPaid ? "Paid" : "Menunggu Pembayaran"}
             </span>
           </div>
-
-          <div className="flex items-center justify-between rounded-lg border border-[#dcc8b2] bg-white px-3 py-2">
+          
+          {isPaid ? (
+            <div className="flex w-full items-center justify-center rounded-xl bg-[#4a3222] px-6 py-8 text-white shadow-sm">
+              <span className="text-lg font-semibold tracking-wide">Paid</span>
+            </div>
+          ) : (
+            <div className="w-full ...">
+              <div className="flex items-center justify-between rounded-lg border border-[#dcc8b2] bg-white px-3 py-2">
             <div>
               <div className="text-[11px] text-[#6e5d4f]">Nomor Virtual Account</div>
-              <div className="font-mono text-base font-bold tracking-wider select-all">
-                {vaInfo.account_number || "-"}
+                <div className="font-mono text-base font-bold tracking-wider select-all">
+                  {vaInfo.account_number || "-"}
+                </div>
               </div>
+              <button
+                type="button"
+                onClick={handleCopyVA}
+                className="rounded-md border border-[#b59473] px-2.5 py-1 text-xs font-medium hover:bg-[#f3ece2]"
+                > {copied ? "Tersalin" : "Salin"}
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={handleCopyVa}
-              className="rounded-md border border-[#b59473] px-2.5 py-1 text-xs font-medium hover:bg-[#f3ece2]"
-            >
-              {copied ? "Tersalin" : "Salin"}
-            </button>
-          </div>
 
-          <div className="text-xs space-y-1">
-            <div>
-              Atas Nama: <strong>{vaInfo.account_name || customerName}</strong>
-            </div>
-            <div>
-              Total Tagihan: <strong>Rp {displayAmount}</strong>
-            </div>
-            {vaInfo.expiration_date && (
-              <div className="text-[#6e5d4f]">
-                Berlaku sampai:{" "}
-                {new Date(vaInfo.expiration_date).toLocaleString("id-ID")}
+            <div className="text-xs space-y-1">
+              <div>
+                Atas Nama: <strong>{vaInfo.account_name || customerName}</strong>
               </div>
-            )}
+              <div>
+                Total Tagihan: <strong>Rp {displayAmount}</strong>
+              </div>
+              {vaInfo.expiration_date && (
+                <div className="text-[#6e5d4f]">
+                  Berlaku sampai:{" "}
+                  {new Date(vaInfo.expiration_date).toLocaleString("id-ID")}
+                </div>
+              )}
+            </div>
           </div>
+          )}
+          
         </div>
       )}
     </div>
