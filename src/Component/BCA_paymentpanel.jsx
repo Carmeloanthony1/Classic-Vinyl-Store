@@ -1,13 +1,13 @@
-import { react } from 'react';
+import { react, useState} from 'react';
 
 export default function Bca_Paymentpanel({
     orderId, totalAmount, items = [], customerName = "Customer CVS",
     apiBaseUrl = "http://localhost:8000/api"
 }) {
-    const [vainfo, setVainfo] = usestate(null);
-    const [loading, setLoading] = usestate(false);
-    const [error, setError] = usestate("");
-    const [copied, setCopied] = usestate(false);
+    const [vaInfo, setVaInfo] = useState(null);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
+    const [copied, setCopied] = useState(false);
 
     async function handleCreateBCAVA() {
         setError("");
@@ -21,8 +21,8 @@ export default function Bca_Paymentpanel({
                 body: JSON.stringify({
                     order_id: orderId,
                     items,
-                    customer_name = customerName,
-                    payment_method = "BCA",
+                    customer_name : customerName,
+                    payment_method : "BCA",
                 }),
             });
 
@@ -41,9 +41,9 @@ export default function Bca_Paymentpanel({
     }
 
     async function handleCopyVA() {
-        if(!vainfo?.account_number) return;
+        if(!vaInfo?.account_number) return;
         try {
-            await navigator.clipboard.writeText(vainfo.account_number);
+            await navigator.clipboard.writeText(vaInfo.account_number);
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
         } catch {
@@ -51,14 +51,14 @@ export default function Bca_Paymentpanel({
         }
     }
 
-    const displayamount = Number(vainfo?.expected_amount ?? total_Amount ?? 0).toLocaleString("id-ID");
+    const displayamount = Number(vaInfo?.expected_amount ?? totalAmount ?? 0).toLocaleString("id-ID");
 
     return (
     <div className="mt-4 space-y-3">
       {!vaInfo && (
         <button
           type="button"
-          onClick={handleCreateBcaVa}
+          onClick={handleCreateBCAVA}
           disabled={loading}
           className="w-full rounded-lg bg-[#8c6a4a] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#75573b] disabled:cursor-not-allowed disabled:opacity-60"
         >
@@ -66,9 +66,9 @@ export default function Bca_Paymentpanel({
         </button>
       )}
 
-      {errorMsg && (
+      {error && (
         <div className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-700">
-          {errorMsg}
+          {error}
         </div>
       )}
 
