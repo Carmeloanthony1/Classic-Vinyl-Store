@@ -1,13 +1,40 @@
-import { react, useEffect, useState} from 'react';
+import React, { useEffect, useState} from 'react';
+import { QRCodeSVG } from "qrcode.react";
 
 export default function QRIS_paymentpanel({
-    orderId, totalAmount, items = [], customerName = "Customer CVS",
-    apiBaseUrl = "http://localhost:8000/api"
+    orderId, 
+    totalAmount,
+    initialPaymentInfo = null,
+    onPaymentCreated,
+    apiBaseUrl = "http://localhost:8000/api",
 }) {
+
   const [qrisInfo, setQrisInfo] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [remainingSec, setRemainingSec] = useState(null);
+
+  useEffect(() => {
+    if(initialPaymentInfo?.qr_string){
+      setQrisInfo(initialPaymentInfo);
+    }
+
+    const expDate = qrisInfo?.expiration_date || initialPaymentInfo?.expiration_date;
+    if(!expDate){
+      setRemainingSec(0);
+      return;
+    }
+
+    const updateTimer = () => {
+      const targetTime = new Date(expDate).getTime();
+      const diffTime_sec = Math.max(0, Math.floor((targetTime - Date.now()) / 1000));
+      setRemainingSec(diffTime_sec);
+    };
+
+    updateTimer();
+    const interval = setInterval(updateTimer, 1000);
+    return () => clearInterval(interval);
+  }, [initialPaymentInfo, qrisInfo?.expiration_date]);
 
   async function handleCreateQris() {
     setError("");
@@ -18,7 +45,6 @@ export default function QRIS_paymentpanel({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           order_id: orderId,
-          customer_name: customerName,
           payment_method: "QRIS",
         }),
       });
@@ -33,20 +59,6 @@ export default function QRIS_paymentpanel({
       setLoading(false);
     }
   }
-
-  useEffect(() => {
-    const expired = qrisInfo?.expiration_date || qrisInfo?.expires_at;
-    if(!expired) return;
-
-    const updateTimer = () => {
-        const diff = Math.max(0, Math.floor((new Date(exp).getTime() - Date.now()) / 1000));
-        setRemainingSec(diff);
-    };
-
-    updateTimer();
-    const interval = setInterval(updateTimer, 1000);
-    return () => clearInterval(interval);
-  }, [qrisInfo]);
 
   const formatTime = (sec) => {
     if (sec === null) return "00:00";
@@ -98,15 +110,13 @@ export default function QRIS_paymentpanel({
             </div>
           ) : (
             <div className="flex flex-col items-center gap-2 rounded-lg border border-[#dcc8b2] bg-white p-4">
-              {qrisInfo.qr_image_url ? (
-                <img
-                  src={qrisInfo.qr_image_url}
-                  alt="QR Code Pembayaran"
-                  className="h-48 w-48 object-contain"
-                />
+              {qrisInfo.qr_string ? (
+                <div className="rounded-lg border border-[#eadfce] bg-white p-2">
+                  <QRCodeSVG value={qrisInfo.qr_string} size={192} />
+                </div>
               ) : (
                 <div className="text-xs text-[#6e5d4f]">
-                  QR String: <span className="font-mono break-all">{qrisInfo.qr_string || "-"}</span>
+                  QR String tidak tersedia.
                 </div>
               )}
               <div className="text-xs text-[#6e5d4f]">
@@ -118,4 +128,5 @@ export default function QRIS_paymentpanel({
       )}
     </div>
   );
+  
 }
