@@ -38,22 +38,16 @@ const order_schema = new mongoose.Schema({
     user_id: String,
     items: [
         {
-            product_id: { type: mongoose.Schema.Types.ObjectId, ref: "Product"},
+            product_id: { type: mongoose.Schema.Types.ObjectId, ref: "Product" },
             quantity: Number,
             price: Number,
-            total: Number
-        }
+            total: Number,
+        },
     ],
     total_price: Number,
-    payment_info: {
-        bank_code: String, 
-        account_number: String,
-        account_name: String,
-        expected_amount: Number,
-        expiration_date: Date
-    },
+    payment_info: paymentInfoSchema,
     status: { type: String, default: "Pending" },
-    created: { type: Date, default: Date.now }
+    created: { type: Date, default: Date.now },
 });
 
 const payment_info = new mongoose.Schema({
@@ -65,7 +59,11 @@ const payment_info = new mongoose.Schema({
     qr_string: String,
     amount: Number,
     expected_amount: Number,
-    expiration_date: Date
+    expiration_date: Date,
+    expiration_date: Date,
+},
+{
+    _id: false 
 })
 
 const generate_id = customAlphabet('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', 11);
