@@ -33,6 +33,21 @@ const song_schema = new mongoose.Schema({
     album_id: String
 });
 
+const payment_info = new mongoose.Schema({
+    bank_code : String, 
+    account_number: String, 
+    account_name: String,
+    method: String,
+    qr_id: String,
+    qr_string: String,
+    amount: Number,
+    expected_amount: Number,
+    expiration_date: Date,
+},
+{
+    _id: false 
+});
+
 const order_schema = new mongoose.Schema({
     order_id: String,
     user_id: String,
@@ -45,26 +60,10 @@ const order_schema = new mongoose.Schema({
         },
     ],
     total_price: Number,
-    payment_info: paymentInfoSchema,
+    payment_info: payment_info,
     status: { type: String, default: "Pending" },
     created: { type: Date, default: Date.now },
 });
-
-const payment_info = new mongoose.Schema({
-    bank_code : String, 
-    account_number: String, 
-    account_name: String,
-    method: String,
-    qr_id: String,
-    qr_string: String,
-    amount: Number,
-    expected_amount: Number,
-    expiration_date: Date,
-    expiration_date: Date,
-},
-{
-    _id: false 
-})
 
 const generate_id = customAlphabet('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', 11);
 

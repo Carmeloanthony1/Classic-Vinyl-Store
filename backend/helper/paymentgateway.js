@@ -69,7 +69,7 @@ async function createQRIS({ external_id, amount }) {
     qr_string: data.qr_string,
     amount: data.amount,
     expected_amount: data.amount,
-    expiration_date: data.expiration_date,
+    expiration_date: data.expiration_date || expirationDate,
   };
 }
 
