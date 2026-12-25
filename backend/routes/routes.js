@@ -56,6 +56,18 @@ const order_schema = new mongoose.Schema({
     created: { type: Date, default: Date.now }
 });
 
+const payment_info = new mongoose.Schema({
+    bank_code : String, 
+    account_number: String, 
+    account_name: String,
+    method: String,
+    qr_id: String,
+    qr_string: String,
+    amount: Number,
+    expected_amount: Number,
+    expiration_date: Date
+})
+
 const generate_id = customAlphabet('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', 11);
 
 const Product = mongoose.model('Product', products_schema, "products");
@@ -233,7 +245,7 @@ router.post('/webhooks/xendit', verifyXenditToken, async (req, res) => {
                     received_amount: amount,
                 });
             }
-            
+
             order.status = "Paid";
             await order.save();
         } else if (status === "EXPIRED") {
@@ -314,6 +326,61 @@ router.post('/orders/:order_id/pay-bca', async (req, res) => {
     } catch (error){
         return res.status(500).json({
             message: "Gagal membuat VA BCA",
+            error: error.message
+        });
+    }
+});
+
+router.post('/orders/:order_id/pay-qris', async (req, res) => {
+    try {
+        const { order_id } = req.params;
+
+        const order = await Order.findOne({ order_id });
+        if (!order) {
+            return res.status(404).json({ message: "Order tidak di temukan" });
+        }
+
+        if (order.status === "Paid") {
+            return res.status(400).json({
+                message: "Order sudah dibayar",
+                order_id: order.order_id,
+                status: order.status
+            });
+        }
+
+        // Pakai ulang QRIS yang masih aktif jika sudah pernah dibuat
+        const existingExp = order.payment_info?.expiration_date
+            ? new Date(order.payment_info.expiration_date).getTime()
+            : 0;
+
+        if (order.payment_info?.qr_string && existingExp > Date.now()) {
+            return res.status(200).json({
+                message: "QRIS masih aktif",
+                order_id: order.order_id,
+                total_price: order.total_price,
+                payment_info: order.payment_info,
+                status: order.status
+            });
+        }
+
+        const payment_info = await createPayment("QRIS", {
+            external_id: order.order_id,
+            amount: Number(order.total_price)
+        });
+
+        order.payment_info = payment_info;
+        await order.save();
+
+        return res.status(200).json({
+            message: "QRIS berhasil dibuat",
+            order_id: order.order_id,
+            total_price: order.total_price,
+            payment_info: order.payment_info,
+            status: order.status
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: "Gagal membuat QRIS",
             error: error.message
         });
     }
