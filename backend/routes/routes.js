@@ -379,9 +379,13 @@ router.post('/orders/:order_id/pay-qris', async (req, res) => {
             status: order.status
         });
     } catch (error) {
+        const xenditError = error.response?.data;
+        console.error("Gagal membuat QRIS:", xenditError || error.message);
+
         return res.status(500).json({
             message: "Gagal membuat QRIS",
-            error: error.message
+            error: xenditError?.message || error.message,
+            details: xenditError
         });
     }
 });

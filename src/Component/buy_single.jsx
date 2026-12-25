@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom"; 
 import Bca_Paymentpanel from "./BCA_paymentpanel";
+import QRIS_paymentpanel from "./QRIS_paymentpanel";
 
 const payment_method = [
     { id: "bca", name: "Transfer BCA", description: "Transfer melalui rekening BCA", img: "https://i.pinimg.com/736x/ed/a9/aa/eda9aabed661a98d62c5df2df6879258.jpg" },
@@ -19,6 +20,9 @@ export default function BuySingle(){
     const [loading, setLoading] = useState(true);
     const isPaid = orderData?.status?.toLowerCase() === "paid";
     
+    const activeOrderId = order_id || orderData?.order_id;
+
+
     useEffect(() => {
         const fetch_product = async () => {
             setLoading(true);
@@ -54,6 +58,58 @@ export default function BuySingle(){
     const price = Number(product?.price) || 0;
     const totalprice = orderData ? Number(orderData.total_price) || 0 : price * quantity;
 
+
+    const handlePaymentCreated = (newPaymentInfo) => {
+        if (!newPaymentInfo) return;
+        setOrderData((prev) =>
+            prev ? { ...prev, payment_info: newPaymentInfo } : prev
+        );
+    };
+
+    const renderPaymentPanel = () => {
+        switch (String(selected_payment || "").toLowerCase()) {
+            case "bca":
+                return (
+                    <Bca_Paymentpanel
+                        orderId={activeOrderId}
+                        totalAmount={totalprice}
+                        initialPaymentInfo={
+                            orderData?.payment_info?.account_number
+                                ? orderData.payment_info
+                                : null
+                        }
+                        onPaymentCreated={handlePaymentCreated}
+                    />
+                );
+
+            case "qris":
+                return (
+                    <QRIS_paymentpanel
+                        orderId={activeOrderId}
+                        totalAmount={totalprice}
+                        initialPaymentInfo={
+                            orderData?.payment_info?.qr_string
+                                ? orderData.payment_info
+                                : null
+                        }
+                        onPaymentCreated={handlePaymentCreated}
+                    />
+                );
+
+            default:
+                return (
+                    <button
+                        type="button"
+                        onClick={() =>
+                            alert(`Pembayaran via ${selected_payment} belum tersedia`)
+                        }
+                        className="w-full bg-[#dfb58d] hover:bg-[#cda37b] text-white font-bold text-lg py-4 rounded-xl transition-all shadow-lg mt-2"
+                    >
+                        Bayar Sekarang
+                    </button>
+                );
+        }
+    };
     return (
         <div className="relative w-full min-h-screen overflow-hidden flex items-center justify-center p-4 font-sans">
             <img className="absolute w-full h-full inset-0 z-0 object-cover" src="/background_payment.webp" alt="background"/>
@@ -147,21 +203,7 @@ export default function BuySingle(){
                                 </div>
                             </div>
 
-                            {selected_payment === "bca" ? (
-                                <Bca_Paymentpanel 
-                                    orderId={order_id || orderData?.order_id}
-                                    totalAmount={totalprice}
-                                    initialPaymentInfo={orderData?.payment_info || null}
-                                />
-                            ) : (
-                                <button
-                                    type="button"
-                                    onClick={() => alert(`Lanjut ke pembayaran via ${selected_payment}`)}
-                                    className="w-full bg-[#dfb58d] hover:bg-[#cda37b] text-white font-bold text-lg py-4 rounded-xl transition-all shadow-lg mt-2"
-                                >
-                                    Bayar Sekarang
-                                </button>
-                            )}
+                            {renderPaymentPanel()}
                         </>
                     )}
                 </div>

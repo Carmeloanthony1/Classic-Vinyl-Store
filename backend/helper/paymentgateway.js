@@ -47,7 +47,7 @@ async function createQRIS({ external_id, amount }) {
   const { data } = await axios.post(
     "https://api.xendit.co/qr_codes",
     {
-      external_id,
+      reference_id: external_id,
       type: "DYNAMIC",
       currency: "IDR",
       amount: Number(amount),
@@ -65,6 +65,7 @@ async function createQRIS({ external_id, amount }) {
   return {
     method: "QRIS",
     qr_id: data.id,
+    reference_id: data.reference_id,
     qr_string: data.qr_string,
     amount: data.amount,
     expected_amount: data.amount,
