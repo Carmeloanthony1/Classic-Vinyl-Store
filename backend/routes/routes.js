@@ -40,6 +40,10 @@ const payment_info = new mongoose.Schema({
     method: String,
     qr_id: String,
     qr_string: String,
+    charge_id: String,
+    reference_id: String,
+    checkout_url: String,
+    deeplink_url: String,
     amount: Number,
     expected_amount: Number,
     expiration_date: Date,
@@ -386,6 +390,69 @@ router.post('/orders/:order_id/pay-qris', async (req, res) => {
         });
     }
 });
+
+router.post('/orders/:order_id/pay-gopay', async (req, res) => {
+    try {
+        const { order_id } = req.params;
+        const order = await Order.findOne({ order_id });
+
+        if(!order){
+            return res.status(404).json({ message: "Order tidak di temukan" });
+        }
+
+        if (order.status === "Paid") {
+            return res.status(400).json({
+                message: "Order sudah dibayar",
+                order_id: order.order_id,
+                status: order.status
+            });
+        }
+
+        const existingExp = order.payment_info?.expiration_date
+            ? new Date(order.payment_info.expiration_date).getTime()
+            : 0;
+
+        const hasActiveGoPay =
+            order.payment_info?.method === "GOPAY" &&
+            (order.payment_info?.checkout_url || order.payment_info?.deeplink_url) &&
+            existingExp > Date.now();
+
+        if (hasActiveGoPay) {
+            return res.status(200).json({
+                message: "Pembayaran GoPay masih aktif",
+                order_id: order.order_id,
+                total_price: order.total_price,
+                payment_info: order.payment_info,
+                status: order.status
+            });
+        }
+
+        const payment_info = await createPayment("GOPAY", {
+            external_id: order.order_id,
+            amount: Number(order.total_price)
+        });
+
+        order.payment_info = payment_info;
+        await order.save();
+
+        return res.status(200).json({
+            message: "Pembayaran GoPay berhasil dibuat",
+            order_id: order.order_id,
+            total_price: order.total_price,
+            payment_info: order.payment_info,
+            status: order.status
+        });
+    } catch (error) {
+        const xenditError = error.response?.data;
+        console.error("Gagal membuat pembayaran GoPay:", xenditError || error.message);
+
+        return res.status(500).json({
+            message: "Gagal membuat pembayaran GoPay",
+            error: xenditError?.message || error.message,
+            details: xenditError
+        });
+    }
+})
 
 router.post('/signup', async (req, res) => {
     try {
