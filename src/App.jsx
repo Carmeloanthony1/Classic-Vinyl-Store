@@ -10,6 +10,7 @@ import Signup from "./Signup";
 import Login from "./Login";
 import Cart from "./Component/cart";
 import Member from "./Component/member";
+import PaymentPaid from "./Component/Paymentpaid";
 export default function App(){
   const location = useLocation();
 
@@ -31,6 +32,7 @@ export default function App(){
           <Route path = "/product/:id" element = {<Detail/>}/>
           <Route path = "/Cart" element= {<Cart/>}/>
           <Route path = "/Member" element={<Member/>}/>
+          <Route path="/payment-paid/:orderId" element={<PaymentPaid />}/>
         </Routes>
       </div>
     </div>
