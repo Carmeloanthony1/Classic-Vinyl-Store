@@ -8,6 +8,7 @@ function basic_auth_header() {
   const encoded = Buffer.from(`${secretkey}:`).toString("base64");
   return `Basic ${encoded}`;
 }
+const baseUrl = "http://localhost:5173";
 
 async function BCAcreate_VA({ external_id, name, expected_amount }) {
   const expirationDate = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
@@ -73,9 +74,11 @@ async function createQRIS({ external_id, amount }) {
   };
 }
 
-async function createGopay({ external_id, amount, redirect_url }) {
+async function createGopay({ external_id, amount, user_id, redirect_url }) {
   const expirationDate = new Date(Date.now() + 5 * 60 * 1000).toISOString();
   const numericAmount = Number(amount);
+
+  const paymentPageUrl = (user_id ? `${baseUrl}/Payment/${user_id}/${external_id}`: `${baseUrl}/`);
 
   const payload = {
     reference_id: external_id,
@@ -85,11 +88,11 @@ async function createGopay({ external_id, amount, redirect_url }) {
     channel_code: "GOPAY",
     channel_properties: {
       success_redirect_url:
-        redirect_url || process.env.XENDIT_GOPAY_REDIRECT_URL || "http://localhost:5173/",
+        `${baseUrl}/payment-paid/${external_id}`,
       failure_redirect_url:
-        redirect_url || process.env.XENDIT_GOPAY_REDIRECT_URL || "http://localhost:5173/",
+        paymentPageUrl,
       cancel_redirect_url:
-        redirect_url || process.env.XENDIT_GOPAY_REDIRECT_URL || "http://localhost:5173/",
+        paymentPageUrl,
     },
     metadata: {
       external_id,
