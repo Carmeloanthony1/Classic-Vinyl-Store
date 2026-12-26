@@ -227,6 +227,15 @@ router.post('/webhooks/xendit', verifyXenditToken, async (req, res) => {
             return res.status(404).json({ message: "Order tidak di temukan" });
         }
         
+        const rawStatus = (req.body.status || req.body.data?.status || "").toUpperCase();
+
+        let newStatus = "Pending";
+        if (["PAID", "SETTLED", "SUCCEEDED", "COMPLETED"].includes(rawStatus)) {
+            newStatus = "Paid";
+        } else if (["EXPIRED", "FAILED"].includes(rawStatus)) {
+            newStatus = "Failed";
+        }
+        
         if (order.status === "Paid") {
             return res.status(200).json({
                 message: "Order sudah Paid sebelumnya",

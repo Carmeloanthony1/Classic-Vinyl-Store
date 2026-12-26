@@ -3,30 +3,22 @@ import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 
 export default function PaymentPaid({ orderData, onClose }) {
-  const { orderId } = useParams();
+  const { orderId, order_id } = useParams();
+  const activeOrderId = orderId || order_id;
   const navigate = useNavigate();
   const [order, setOrder] = useState(orderData || null);
 
   useEffect(() => {
-    if (!orderData && orderId) {
+    if (!orderData && activeOrderId) {
       axios
-        .get(`http://localhost:8000/api/orders/${orderId}`)
-        .then((res) => setOrder(res.data))
+        .get(`http://localhost:8000/api/orders/${activeOrderId}`)
+        .then((res) => {
+          console.log("Data order:", res.data); // cek status asli dari backend
+          setOrder(res.data);
+        })
         .catch((err) => console.error("Gagal ambil data order:", err));
     }
-  }, [orderData, orderId]);
-
-  useEffect(() => {
-    if (order && order.status?.toLowerCase() !== "paid") {
-        const userId = order.user_id?._id || order.user_id;
-        const targetOrderId = order.order_id || orderId;
-        if (userId && targetOrderId) {
-        navigate(`/Payment/${userId}/${targetOrderId}`, { replace: true });
-        } else {
-        navigate("/Home", { replace: true });
-        }
-    }
-    }, [order, orderId, navigate]);
+  }, [orderData, activeOrderId]);
 
   if (!order) {
     return <div className="p-8 text-center">Memuat detail pesanan...</div>;
@@ -40,6 +32,46 @@ export default function PaymentPaid({ orderData, onClose }) {
     navigate("/Home", { replace: true });
   };
 
+  const isPaid = order.status?.toLowerCase() === "paid";
+
+  // Jika order BELUM paid, jangan tampilkan halaman Paid!
+  if (!isPaid) {
+    const userId = order.user_id?._id || order.user_id;
+    const targetOrderId = order.order_id || activeOrderId;
+
+    return (
+      <div className="relative w-full min-h-screen overflow-hidden flex items-center justify-center p-4 font-sans">
+        <img
+          className="absolute w-full h-full inset-0 z-0 object-cover"
+          src="/background_payment.webp"
+          alt="background"
+        />
+        <div className="relative z-10 w-full max-w-md rounded-2xl overflow-hidden shadow-xl bg-white p-6 text-center space-y-4">
+          <span className="inline-block text-xs font-semibold px-3 py-1 rounded bg-[#eadfce] text-[#5c3a21]">
+            Menunggu Pembayaran
+          </span>
+          <h2 className="text-xl font-bold text-gray-900">
+            Pesanan Belum Dibayar
+          </h2>
+          <p className="text-sm text-gray-600">
+            Order ID <strong>{targetOrderId}</strong> belum terkonfirmasi lunas.
+          </p>
+          <button
+            onClick={() =>
+              userId
+                ? navigate(`/Payment/${userId}/${targetOrderId}`, { replace: true })
+                : navigate("/Home", { replace: true })
+            }
+            className="w-full py-3 rounded-xl bg-[#5c3d2e] text-white font-semibold hover:bg-[#4a3125] transition"
+          >
+            Lanjutkan Pembayaran
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Jika order SUDAH paid, tampilkan halaman Paid
   return (
     <div className="relative w-full min-h-screen overflow-hidden flex items-center justify-center p-4 font-sans">
       <img
@@ -80,7 +112,7 @@ export default function PaymentPaid({ orderData, onClose }) {
               {formatRupiah(order.total_price)}
             </p>
             <p className="text-xs text-gray-500 mt-0.5">
-              Order ID : {order.order_id || order.external_id}
+              Order ID : {order.order_id || order.external_id || activeOrderId}
             </p>
 
             <hr className="my-3 border-[#ead4b8]" />
