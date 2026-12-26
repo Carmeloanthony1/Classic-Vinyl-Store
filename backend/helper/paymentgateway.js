@@ -73,9 +73,54 @@ async function createQRIS({ external_id, amount }) {
   };
 }
 
+async function createGopay({ external_id, amount, redirec_url }) {
+  const expirationDate = new Date(Date.now() + 5 * 60 * 1000).toISOString();
+  const numericAmount = Number(amount);
+
+  const payload = {
+    reference_id: external_id,
+    currency: "IDR",
+    amount: numericAmount,
+    checkout_method: "ONE_TIME_PAYMENT",
+    channel_code: "ID_GOPAY",
+    channel_properties: {
+      success_redirect_url: redirec_url || "http://localhost:5173/",
+    },
+    metadata: {
+      external_id,
+    },
+  };
+
+  const { data } = await axios.post("https://api.xendit.co/ewallets/charges", payload, {
+    headers: {
+      Authorization: basic_auth_header(),
+      "Content-Type": "application/json",
+    },
+  });
+
+  const actions = data.actions || {};
+  const checkouturl = 
+    actions.desktop_web_checkout_url || 
+    actions.mobile_web_checkout_url ||
+    actions.mobile_deeplink_checkout_url || 
+    null;
+
+  return {
+    method: "GOPAY",
+    charge_id: data.id,
+    reference_id: data.reference_id || external_id,
+    checkout_url: checkoutUrl,
+    deeplink_url: actions.mobile_deeplink_checkout_url || null,
+    amount: data.charge_amount ?? numericAmount,
+    expected_amount: data.charge_amount ?? numericAmount,
+    expiration_date: data.expiration_date || expirationDate,
+  };
+}
+
 const PAYMENT_HANDLER = {
   BCA: BCAcreate_VA,
   QRIS: createQRIS,
+  GOPAY: createGopay,
 };
 
 async function createPayment(method, payload) {
@@ -89,4 +134,4 @@ async function createPayment(method, payload) {
   return await handler(payload);
 }
 
-module.exports = { BCAcreate_VA, createQRIS, createPayment };
+module.exports = { BCAcreate_VA, createQRIS, createPayment, createGopay};
