@@ -2,88 +2,112 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 
-export default function PaymentPaid({ orderData, onClose }){
-    const { orderId } = useParams();  
-    const navigate = useNavigate();
-    const [order, setOrder] = useState(orderData);
-    
-    useEffect(() => {
-        if(!orderData && orderId) {
-            axios.get('http://localhost:8000/api/orders/${orderId}')
-            .then((res) => setOrder(res.data))
-            .catch((err) => console.error("Gagal ambil data order:", err));
+export default function PaymentPaid({ orderData, onClose }) {
+  const { orderId } = useParams();
+  const navigate = useNavigate();
+  const [order, setOrder] = useState(orderData || null);
+
+  useEffect(() => {
+    if (!orderData && orderId) {
+      axios
+        .get(`http://localhost:8000/api/orders/${orderId}`)
+        .then((res) => setOrder(res.data))
+        .catch((err) => console.error("Gagal ambil data order:", err));
+    }
+  }, [orderData, orderId]);
+
+  useEffect(() => {
+    if (order && order.status?.toLowerCase() !== "paid") {
+        const userId = order.user_id?._id || order.user_id;
+        const targetOrderId = order.order_id || orderId;
+        if (userId && targetOrderId) {
+        navigate(`/Payment/${userId}/${targetOrderId}`, { replace: true });
+        } else {
+        navigate("/Home", { replace: true });
         }
-    }, [orderData, orderId]);
+    }
+    }, [order, orderId, navigate]);
 
-    if (!order) return <div className="p-8 text-center">Memuat detail pesanan...</div>;
-    const formatRupiah = (num) = "Rp " + Number(num || 0).toLocaleString("id-ID");
-    
-    const handleClose = () => {
-        if (onClose) return onClose();
-        
-        navigate("/"); // arahkan ke beranda / riwayat order
-    };
+  if (!order) {
+    return <div className="p-8 text-center">Memuat detail pesanan...</div>;
+  }
 
-    
-    return (
-    <div className="w-full max-w-md rounded-2xl overflow-hidden shadow-xl bg-white">
-      {/* Header */}
-      <div className="flex items-center justify-between px-5 py-4 bg-[#d9b38c] text-white">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-white flex items-center justify-center text-[#b08968] font-bold">
-            CVS
-          </div>
-          <span className="font-serif tracking-wider text-lg">
-            CLASSIC VINYL STORE
-          </span>
-        </div>
-        <button onClick={handleClose} className="text-xl leading-none">
-          ×
-        </button>
-      </div>
+  const formatRupiah = (num) =>
+    "Rp " + Number(num || 0).toLocaleString("id-ID");
 
-      {/* Body */}
-      <div className="p-6 space-y-5">
-        <div className="rounded-xl bg-[#fdf3e7] p-4 border border-[#f0dfc8]">
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-gray-600 font-medium">
-              Total Pembayaran
-            </span>
-            <span className="text-xs font-semibold px-2.5 py-0.5 rounded bg-[#5c3d2e] text-white">
-              Paid
+  const handleClose = () => {
+    if (onClose) return onClose();
+    navigate("/Home", { replace: true });
+  };
+
+  return (
+    <div className="relative w-full min-h-screen overflow-hidden flex items-center justify-center p-4 font-sans">
+      <img
+        className="absolute w-full h-full inset-0 z-0 object-cover"
+        src="/background_payment.webp"
+        alt="background"
+      />
+
+      <div className="relative z-10 w-full max-w-md rounded-2xl overflow-hidden shadow-xl bg-white">
+        {/* Header */}
+        <div className="flex items-center justify-between px-5 py-4 bg-[#d9b38c] text-white">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-white flex items-center justify-center text-[#b08968] font-bold">
+              CVS
+            </div>
+            <span className="font-serif tracking-wider text-lg">
+              CLASSIC VINYL STORE
             </span>
           </div>
-
-          <p className="text-2xl font-bold text-gray-900 mt-1">
-            {formatRupiah(order.total_amount)}
-          </p>
-          <p className="text-xs text-gray-500 mt-0.5">
-            Order ID : {order.external_id || order.order_id}
-          </p>
-
-          <hr className="my-3 border-[#ead4b8]" />
-
-          <div className="space-y-1.5">
-            {(order.items || []).map((item, idx) => (
-              <div
-                key={item._id || idx}
-                className="flex items-center justify-between text-sm text-gray-800"
-              >
-                <span>
-                  {item.title || item.name} × {item.quantity || 1}
-                </span>
-                <span>{formatRupiah(item.price * (item.quantity || 1))}</span>
-              </div>
-            ))}
-          </div>
+          <button onClick={handleClose} className="text-xl leading-none">
+            ×
+          </button>
         </div>
 
-        <button
-          onClick={handleClose}
-          className="w-full py-3.5 rounded-xl bg-[#5c3d2e] text-white font-semibold hover:bg-[#4a3125] transition"
-        >
-          Paid
-        </button>
+        {/* Body */}
+        <div className="p-6 space-y-5">
+          <div className="rounded-xl bg-[#fdf3e7] p-4 border border-[#f0dfc8]">
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-gray-600 font-medium">
+                Total Pembayaran
+              </span>
+              <span className="text-xs font-semibold px-2.5 py-0.5 rounded bg-[#5c3d2e] text-white">
+                Paid
+              </span>
+            </div>
+
+            <p className="text-2xl font-bold text-gray-900 mt-1">
+              {formatRupiah(order.total_price)}
+            </p>
+            <p className="text-xs text-gray-500 mt-0.5">
+              Order ID : {order.order_id || order.external_id}
+            </p>
+
+            <hr className="my-3 border-[#ead4b8]" />
+
+            <div className="space-y-1.5">
+              {(order.items || []).map((item, idx) => (
+                <div
+                  key={item._id || idx}
+                  className="flex items-center justify-between text-sm text-gray-800"
+                >
+                  <span>
+                    {item.product_id?.title || `Item #${idx + 1}`} ×{" "}
+                    {item.quantity || 1}
+                  </span>
+                  <span>{formatRupiah(item.total)}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <button
+            onClick={handleClose}
+            className="w-full py-3.5 rounded-xl bg-[#5c3d2e] text-white font-semibold hover:bg-[#4a3125] transition"
+          >
+            Paid
+          </button>
+        </div>
       </div>
     </div>
   );
