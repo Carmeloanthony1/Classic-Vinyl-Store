@@ -73,7 +73,7 @@ async function createQRIS({ external_id, amount }) {
   };
 }
 
-async function createGopay({ external_id, amount, redirec_url }) {
+async function createGopay({ external_id, amount, redirect_url }) {
   const expirationDate = new Date(Date.now() + 5 * 60 * 1000).toISOString();
   const numericAmount = Number(amount);
 
@@ -82,9 +82,14 @@ async function createGopay({ external_id, amount, redirec_url }) {
     currency: "IDR",
     amount: numericAmount,
     checkout_method: "ONE_TIME_PAYMENT",
-    channel_code: "ID_GOPAY",
+    channel_code: "GOPAY",
     channel_properties: {
-      success_redirect_url: redirec_url || "http://localhost:5173/",
+      success_redirect_url:
+        redirect_url || process.env.XENDIT_GOPAY_REDIRECT_URL || "http://localhost:5173/",
+      failure_redirect_url:
+        redirect_url || process.env.XENDIT_GOPAY_REDIRECT_URL || "http://localhost:5173/",
+      cancel_redirect_url:
+        redirect_url || process.env.XENDIT_GOPAY_REDIRECT_URL || "http://localhost:5173/",
     },
     metadata: {
       external_id,
@@ -99,10 +104,10 @@ async function createGopay({ external_id, amount, redirec_url }) {
   });
 
   const actions = data.actions || {};
-  const checkouturl = 
-    actions.desktop_web_checkout_url || 
+  const checkoutUrl =
+    actions.desktop_web_checkout_url ||
     actions.mobile_web_checkout_url ||
-    actions.mobile_deeplink_checkout_url || 
+    actions.mobile_deeplink_checkout_url ||
     null;
 
   return {

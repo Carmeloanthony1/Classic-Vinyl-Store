@@ -58,14 +58,16 @@ export default function Bca_Paymentpanel({
     return (
     <div className="mt-4 space-y-3">
       {!vaInfo && (
+      <div className="flex flex-col gap-4 bg-white p-5 rounded-2xl border border-[#e5c5a3] shadow-sm">
         <button
           type="button"
           onClick={handleCreateBCAVA}
           disabled={loading}
-          className="w-full rounded-lg bg-[#8c6a4a] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#75573b] disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full bg-[#dfb58d] hover:bg-[#cda37b] disabled:opacity-60 text-white font-bold text-lg py-3.5 rounded-xl transition-all shadow-md cursor-pointer"
         >
-          {loading ? "Membuat Nomor VA BCA..." : "Bayar Sekarang (BCA VA)"}
+          {loading ? "Membuat Pembayaran BCA..." : "Bayar dengan BCA"}
         </button>
+      </div>
       )}
 
       {error && (
