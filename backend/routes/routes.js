@@ -149,6 +149,32 @@ router.get('/products/:id/songs', async (req, res) => {
     }
 });
 
+router.get('/orders', verify_token, async (req, res) => {
+    try {
+        const orders = await Order.find({ user_id: req.user.id })
+            .populate('items.product_id', 'title artist cover price')
+            .sort({ created: -1 });
+        res.json(orders);
+    } catch (error) {
+        res.status(500).json({ message: "Gagal mengambil daftar order", error: error.message });
+    }
+});
+
+router.delete('/orders/:order_id', verify_token, async (req, res) => {
+    try {
+        const deleted = await Order.findOneAndDelete({
+            order_id: req.params.order_id,
+            user_id: req.user.id
+        });
+        if (!deleted) {
+            return res.status(404).json({ message: "Order tidak ditemukan" });
+        }
+        res.json({ message: "Order berhasil dihapus" });
+    } catch (error) {
+        res.status(500).json({ message: "Gagal menghapus order", error: error.message });
+    }
+});
+
 router.post('/orders', verify_token, async (req, res) => {
     try {
         const { items, customer_name, payment_method = "BCA" } = req.body;

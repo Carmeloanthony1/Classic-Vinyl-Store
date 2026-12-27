@@ -21,7 +21,16 @@ const verify_token = (req, res, next) => {
         //biar next request, tau soal jwt nya
         next();
     } catch (error) {
-        return res.status(401).json({ message: "Token sudah kadarluasa" });
+        console.error("JWT Error:", error.name, error.message);
+
+        if (error.name === "TokenExpiredError") {
+            return res.status(401).json({ message: "Token sudah kadarluasa" });
+        }
+
+        return res.status(401).json({
+            message: "Token tidak valid",
+            detail: error.message
+        });
     }
 
 };

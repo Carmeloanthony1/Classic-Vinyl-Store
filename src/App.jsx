@@ -11,13 +11,16 @@ import Login from "./Login";
 import Cart from "./Component/cart";
 import Member from "./Component/member";
 import PaymentPaid from "./Component/Paymentpaid";
+import Order from "./Component/Order";
+
 export default function App(){
   const location = useLocation();
 
   const halaman_tanpanav = 
     location.pathname === "/" || location.pathname.startsWith("/Payment") || location.pathname.startsWith("/product/") ||
     location.pathname === "/Signup" || location.pathname === "/Login" || location.pathname.startsWith("/category") ||
-    location.pathname === "/Cart" || location.pathname === "/Member" || location.pathname.startsWith("/payment-paid");
+    location.pathname === "/Cart" || location.pathname === "/Member" || location.pathname.startsWith("/payment-paid") ||
+    location.pathname === "/orders";
   return (
     <div>  
       {!halaman_tanpanav && <Nav/>}
@@ -33,6 +36,7 @@ export default function App(){
           <Route path = "/Cart" element= {<Cart/>}/>
           <Route path = "/Member" element={<Member/>}/>
           <Route path="/payment-paid/:orderId" element={<PaymentPaid />}/>
+          <Route path="/orders" element={<Order />} />        
         </Routes>
       </div>
     </div>
