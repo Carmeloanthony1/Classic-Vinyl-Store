@@ -8,31 +8,26 @@ const verify_token = (req, res, next) => {
             message: "Akses di tolak, silahkan login"
         });
     }
-    //ngambil di header 
-
 
     const token = auth_header.split(" ")[1];
-    //ngambil tokennya 
 
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
         req.user = decoded;
-        //biar next request, tau soal jwt nya
         next();
-    } catch (error) {
-        console.error("JWT Error:", error.name, error.message);
-
-        if (error.name === "TokenExpiredError") {
-            return res.status(401).json({ message: "Token sudah kadarluasa" });
-        }
+    } catch (error) { // <--- NAH, DI SINI TEMPATNYA
+        console.log("=== JWT ERROR ===");
+        console.log("Token diterima:", token);
+        console.log("Error name:", error.name);
+        console.log("Error message:", error.message);
+        console.log("JWT_SECRET ada?:", !!process.env.JWT_SECRET);
 
         return res.status(401).json({
-            message: "Token tidak valid",
+            message: "Token sudah kadarluasa",
+            error: error.name,
             detail: error.message
         });
     }
-
 };
 
 module.exports = { verify_token };

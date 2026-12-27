@@ -18,9 +18,9 @@ export default function App(){
 
   const halaman_tanpanav = 
     location.pathname === "/" || location.pathname.startsWith("/Payment") || location.pathname.startsWith("/product/") ||
-    location.pathname === "/Signup" || location.pathname === "/Login" || location.pathname.startsWith("/category") ||
+    location.pathname === "/Signup" || location.pathname === "/login" || location.pathname.startsWith("/category") ||
     location.pathname === "/Cart" || location.pathname === "/Member" || location.pathname.startsWith("/payment-paid") ||
-    location.pathname === "/orders";
+    location.pathname === "/orders" || location.pathname === "/Login";
   return (
     <div>  
       {!halaman_tanpanav && <Nav/>}
