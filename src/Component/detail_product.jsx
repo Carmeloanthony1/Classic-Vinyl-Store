@@ -70,31 +70,32 @@ export default function Detail() {
     const order = async () => {
         setIsprocess(true);
         try {
-            const productId = product?._id || product?.id || id;
-            const qty = Math.max(1, Number(quantity) || 1);
-
+            const token = localStorage.getItem("access_token");
             const response = await fetch("http://localhost:8000/api/orders", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ 
+                headers: {
+                    "Content-Type": "application/json",
+                    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                },
+                body: JSON.stringify({
                     items: [
                         {
-                            product_id: id, 
-                            quantity: quantity 
+                            product_id: id,
+                            quantity: quantity
                         }
                     ],
-                    customer_name : "Customer CVS"
+                    customer_name: "Customer CVS"
                 })
             });
 
             const data = await response.json();
 
-            if(response.ok){
+            if (response.ok) {
                 navigate(`/Payment/${id}/${data.order_id}`, {
-                    state: {quantity}
+                    state: { quantity }
                 });
             } else {
-                alert("Gagal membuat pesanan");
+                alert(data.message || "Gagal membuat pesanan");
             }
         } catch (error) {
             console.error(error);
@@ -103,6 +104,7 @@ export default function Detail() {
             setIsprocess(false);
         }
     };
+    
     const addtocart = () => {
         if(!product) return;
 

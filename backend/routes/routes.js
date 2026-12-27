@@ -76,6 +76,16 @@ const Category = mongoose.model('Category', category_schema, "categories");
 const Song = mongoose.model('Song', song_schema, "songs");
 const Order = mongoose.model('Order', order_schema, "orders");
 
+router.get('/me', verify_token, async (req, res) => {
+    try {
+        const user = await User.findById(req.user.id, { password: 0, refresh_token: 0 });
+        if (!user) return res.status(404).json({ message: "User tidak ditemukan" });
+        res.json(user);
+    } catch (error) {
+        res.status(500).json({ message: "Gagal mengambil data user", error: error.message });
+    }
+});
+
 router.get('/products', async (req, res) => {
     try {
         const { category, search } = req.query;
@@ -139,7 +149,7 @@ router.get('/products/:id/songs', async (req, res) => {
     }
 });
 
-router.post('/orders', async (req, res) => {
+router.post('/orders', verify_token, async (req, res) => {
     try {
         const { items, customer_name, payment_method = "BCA" } = req.body;
 
@@ -184,6 +194,7 @@ router.post('/orders', async (req, res) => {
 
         const new_order = new Order({
             order_id,
+            user_id: req.user.id,
             items: order_item,
             total_price: final_price,
             payment_info
@@ -302,7 +313,7 @@ router.get('/orders/unread-count', verify_token, async (req, res) => {
     }
 })
 
-router.get('/orders/mark-seen', verify-token, async (req, res) => {
+router.get('/orders/mark-seen', verify_token, async (req, res) => {
     try {
         await User.findByIdAndUpdate(req.user.id,   {
             $set: { last_seen_orders_at: new Date() }

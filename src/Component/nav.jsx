@@ -1,15 +1,50 @@
 import React, {useState, useEffect} from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation} from "react-router-dom";
 export default function Nav(){
   const [user, setUser] = useState(null);
+  const [orderCount, setOrderCount] = useState(0);
+  const location = useLocation();
   const navigate = useNavigate();
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   useEffect(() => {
     const stored_user = localStorage.getItem("user");
-    if(stored_user){
+    if (stored_user) {
       setUser(JSON.parse(stored_user));
+    } else {
+      setUser(null);
     }
-  }, []);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const loadUser = async () => {
+      const stored_user = localStorage.getItem("user");
+      if (stored_user) {
+        setUser(JSON.parse(stored_user));
+        return;
+      }
+
+      const token = localStorage.getItem("access_token");
+      if (!token) {
+        setUser(null);
+        return;
+      }
+
+      try {
+        const res = await fetch("http://localhost:8000/api/me", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        setUser(data);
+        localStorage.setItem("user", JSON.stringify(data));
+      } catch (err) {
+        console.error("Gagal mengambil profil user:", err);
+      }
+    };
+
+    loadUser();
+  }, [location.pathname]);
 
   const handle_logout = () => {
     localStorage.removeItem("access_token");
@@ -31,15 +66,69 @@ export default function Nav(){
       <ol className="flex flex-row items-center space-x-46 text-xl">
         <li className="text-[#a58141] font-bold cursor-pointer">Product</li>
         <li className="text-[#a58141] font-bold cursor-pointer">About</li>
-        <li className="text-[#a58141] font-bold cursor-pointer">Order</li>
+        <li className="relative text-[#a58141] font-bold cursor-pointer">
+          <Link to="/orders" className="relative inline-flex items-center">
+            <span>Order</span>
+            {orderCount > 0 && (
+              <span className="absolute -top-2 -right-5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#5c3a21] px-1.5 text-[11px] font-sans font-bold text-white shadow-sm">
+                {orderCount > 99 ? "99+" : orderCount}
+              </span>
+            )}
+          </Link>
+        </li>
       </ol>
-      <div>
+      <div 
+        className="relative"
+        onMouseEnter={() => setIsDropdownOpen(true)}
+        onMouseLeave={() => setIsDropdownOpen(false)}
+        >
           {user ? (
-              <div className="flex items-center gap-4">
-                  <span className="font-bold text-[#a58141] text-lg">
-                      Hi, {firstname}!
-                  </span>
-              </div>
+            <>
+              <button 
+                type="button"
+                className="flex items-center gap-2 font-bold text-[#a58141] text-lg cursor-pointer hover:opacity-80 transition py-2">
+                  <span>Hi, {firstname}!</span>
+                  <svg
+                    className={`w-4 h-4 transition-transform duration-200 ${
+                      isDropdownOpen ? "rotate-180" : ""
+                    }`}
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7"/>
+                  </svg>
+                </button>
+
+                {isDropdownOpen && (
+                  <div className="absolute right-0 top-full pt-1 w-44 z-50">
+                    <div className="rounded-lg bg-[#ffffe6] border border-[#a58141]/30 shadow-lg py-2 font-sans">
+                      <Link
+                        to="/profile"
+                        onClick={() => setIsDropdownOpen(false)}
+                        className="block px-4 py-2 text-sm font-medium text-[#5c3a21] hover:bg-[#a58141]/15 transition"
+                      >
+                        Profile
+                      </Link>
+                      <Link
+                        to="/settings"
+                        onClick={() => setIsDropdownOpen(false)}
+                        className="block px-4 py-2 text-sm font-medium text-[#5c3a21] hover:bg-[#a58141]/15 transition"
+                      >
+                        Setting
+                      </Link>
+                      <div className="my-1 border-t border-[#a58141]/20" />
+                      <button
+                        type="button"
+                        onClick={handle_logout}
+                        className="w-full text-left px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 transition cursor-pointer"
+                      >
+                        Logout
+                      </button>
+                    </div>
+                  </div>
+                )}
+            </>
           ) : (
               <Link 
                   to="/Login"
