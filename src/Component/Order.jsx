@@ -104,6 +104,16 @@ export default function Orders() {
     );
   };
 
+  // Kelompokkan orders berdasarkan tanggal
+  const groupedOrders = orders.reduce((groups, order) => {
+    const dateKey = formatDate(order.created);
+    if (!groups[dateKey]) {
+      groups[dateKey] = [];
+    }
+    groups[dateKey].push(order);
+    return groups;
+  }, {});
+
   return (
     <div className="min-h-screen w-full bg-[#faf8f0] px-6 py-8 md:px-12">
       <div className="mx-auto max-w-4xl">
@@ -151,103 +161,113 @@ export default function Orders() {
           </div>
         ) : (
           <div className="flex flex-col gap-5">
-            {orders.map((order) => {
-              const firstItem = order.items?.[0];
-              const product = firstItem?.product_id;
-              const extraCount = (order.items?.length || 0) - 1;
-
-              return (
-                <div
-                  key={order.order_id}
-                  className="overflow-hidden rounded-2xl border border-[#a58141]/20 bg-white shadow-sm transition hover:shadow-md"
-                >
-                  {/* Top Row: Date & Order ID */}
-                  <div className="flex items-center justify-between border-b border-[#a58141]/10 bg-[#fffff5] px-5 py-3">
-                    <div className="flex items-center gap-2 text-sm font-medium text-[#5c3a21]">
-                      <svg
-                        className="h-4 w-4 text-[#a58141]"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                        />
-                      </svg>
-                      <span>{formatDate(order.created)}</span>
-                    </div>
-                    <span className="rounded-md bg-[#a58141]/10 px-2.5 py-1 text-xs font-semibold text-[#5c3a21]">
-                      #{order.order_id}
-                    </span>
-                  </div>
-
-                  {/* Body Row */}
-                  <div className="flex items-center justify-between gap-4 px-5 py-4">
-                    <div className="flex items-center gap-4 min-w-0">
-                      <img
-                        src={product?.cover || "/Vinylgacor.png"}
-                        alt={product?.title || "Vinyl"}
-                        className="h-16 w-16 rounded-lg object-cover border border-[#a58141]/20 flex-shrink-0"
-                      />
-                      <div className="min-w-0">
-                        <h3 className="truncate text-base font-bold text-[#5c3a21]">
-                          {product?.title || "Vinyl Product"}
-                          {extraCount > 0 && (
-                            <span className="ml-2 text-xs font-normal text-[#8a6d3b]">
-                              +{extraCount} item lainnya
-                            </span>
-                          )}
-                        </h3>
-                        <p className="text-xs text-[#8a6d3b] mt-0.5">
-                          {product?.artist || "Classic Vinyl Store"} • Qty:{" "}
-                          {firstItem?.quantity || 1} •{" "}
-                          <span className="font-semibold text-[#5c3a21]">
-                            {formatRupiah(order.total_price)}
-                          </span>
-                        </p>
-                        <div className="mt-2 flex items-center gap-3">
-                          {getStatusBadge(order.status)}
-                          {order.status === "Pending" && product?._id && (
-                            <Link
-                              to={`/Payment/${product._id}/${order.order_id}`}
-                              className="text-xs font-semibold text-[#a58141] hover:underline"
-                            >
-                              Bayar Sekarang →
-                            </Link>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Delete Button */}
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(order.order_id)}
-                      disabled={deletingId === order.order_id}
-                      title="Delete Order"
-                      className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl border border-[#a58141]/20 text-[#8a6d3b] transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 cursor-pointer disabled:opacity-50"
+            {Object.entries(groupedOrders).map(([date, dateOrders]) => (
+              <div
+                key={date}
+                className="overflow-hidden rounded-2xl border border-[#a58141]/20 bg-white shadow-sm transition hover:shadow-md"
+              >
+                {/* Top Row: Tanggal (muncul sekali per hari) */}
+                <div className="flex items-center justify-between border-b border-[#a58141]/10 bg-[#fffff5] px-5 py-3">
+                  <div className="flex items-center gap-2 text-sm font-medium text-[#5c3a21]">
+                    <svg
+                      className="h-4 w-4 text-[#a58141]"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
                     >
-                      <svg
-                        className="h-5 w-5"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={1.8}
-                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                        />
-                      </svg>
-                    </button>
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                      />
+                    </svg>
+                    <span>{date}</span>
                   </div>
+                  <span className="rounded-md bg-[#a58141]/10 px-2.5 py-1 text-xs font-semibold text-[#5c3a21]">
+                    {dateOrders.length} Orders
+                  </span>
                 </div>
-              );
-            })}
+
+                {/* Daftar Order pada tanggal tersebut */}
+                <div className="divide-y divide-[#a58141]/10">
+                  {dateOrders.map((order) => {
+                    const firstItem = order.items?.[0];
+                    const product = firstItem?.product_id;
+                    const extraCount = (order.items?.length || 0) - 1;
+
+                    return (
+                      <div
+                        key={order.order_id}
+                        className="flex items-center justify-between gap-4 px-5 py-4"
+                      >
+                        <div className="flex items-center gap-4 min-w-0">
+                          <img
+                            src={product?.cover || "/Vinylgacor.png"}
+                            alt={product?.title || "Vinyl"}
+                            className="h-16 w-16 rounded-lg object-cover border border-[#a58141]/20 flex-shrink-0"
+                          />
+                          <div className="min-w-0">
+                            <h3 className="truncate text-base font-bold text-[#5c3a21]">
+                              {product?.title || "Vinyl Product"}
+                              {extraCount > 0 && (
+                                <span className="ml-2 text-xs font-normal text-[#8a6d3b]">
+                                  +{extraCount} item lainnya
+                                </span>
+                              )}
+                            </h3>
+                            <p className="text-xs text-[#8a6d3b] mt-0.5">
+                              {product?.artist || "Classic Vinyl Store"} • Qty:{" "}
+                              {firstItem?.quantity || 1} •{" "}
+                              <span className="font-semibold text-[#5c3a21]">
+                                {formatRupiah(order.total_price)}
+                              </span>
+                            </p>
+                            <div className="mt-2 flex flex-wrap items-center gap-2.5">
+                              {getStatusBadge(order.status)}
+                              <span className="rounded-md bg-[#a58141]/10 px-2 py-0.5 text-[11px] font-semibold text-[#5c3a21]">
+                                #{order.order_id}
+                              </span>
+                              {order.status === "Pending" && product?._id && (
+                                <Link
+                                  to={`/Payment/${product._id}/${order.order_id}`}
+                                  className="text-xs font-semibold text-[#a58141] hover:underline"
+                                >
+                                  Bayar Sekarang →
+                                </Link>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Delete Button */}
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(order.order_id)}
+                          disabled={deletingId === order.order_id}
+                          title="Delete Order"
+                          className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl border border-[#a58141]/20 text-[#8a6d3b] transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 cursor-pointer disabled:opacity-50"
+                        >
+                          <svg
+                            className="h-5 w-5"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={1.8}
+                              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                            />
+                          </svg>
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
         )}
 
