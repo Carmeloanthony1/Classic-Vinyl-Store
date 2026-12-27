@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { fetchWithAuth } from "../utils/fetchWithAuth";
 
 export default function Orders() {
   const [orders, setOrders] = useState([]);
@@ -15,19 +16,14 @@ export default function Orders() {
 
     const fetchAndMarkSeen = async () => {
       try {
-        // 1. Tandai semua order sudah dilihat (reset badge di navbar jadi 0)
-        await fetch("http://localhost:8000/api/orders/mark-seen", {
+        // 1. Tandai semua order sudah dilihat (abaikan jika endpoint 404)
+        await fetchWithAuth("http://localhost:8000/api/orders/mark-seen", {
           method: "POST",
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        }).catch(() => {});
 
-        // 2. Ambil daftar order user
-        const res = await fetch("http://localhost:8000/api/orders", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        console.log("Status /api/orders:", res.status);
+        // 2. Ambil daftar order user (otomatis refresh token jika 401)
+        const res = await fetchWithAuth("http://localhost:8000/api/orders");
         const data = await res.json();
-        console.log("Data /api/orders:", data);
 
         if (res.ok) {
           const orderList = Array.isArray(data)
@@ -46,16 +42,16 @@ export default function Orders() {
   }, []);
 
   const handleDelete = async (orderId) => {
-    const token = localStorage.getItem("access_token");
-    if (!token) return;
     if (!window.confirm(`Hapus order #${orderId}?`)) return;
 
     setDeletingId(orderId);
     try {
-      const res = await fetch(`http://localhost:8000/api/orders/${orderId}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await fetchWithAuth(
+        `http://localhost:8000/api/orders/${orderId}`,
+        {
+          method: "DELETE",
+        }
+      );
       if (res.ok) {
         setOrders((prev) => prev.filter((o) => o.order_id !== orderId));
       } else {

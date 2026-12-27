@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+
 export default function Login() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -21,9 +22,9 @@ export default function Login() {
 
             const data = await response.json();
 
-            if(response.ok){
-                localStorage.setItem("accessToken", data.accessToken);
-                localStorage.setItem("refreshToken", data.refreshToken);
+            if (response.ok) {
+                localStorage.setItem("access_token", data.access_token || data.accessToken);
+                localStorage.setItem("refresh_token", data.refresh_token || data.refreshToken);
                 localStorage.setItem("user", JSON.stringify(data.user));
                 alert("Berhasil masuk");
                 navigate("/Home");
@@ -61,7 +62,7 @@ export default function Login() {
                     </h2>
                 </div>
 
-                <Link to = "/Signup" className="flex items-center gap-2 text-white drop-shadow-md">
+                <Link to="/Signup" className="flex items-center gap-2 text-white drop-shadow-md">
                     <span className="font-medium hidden md:block">don't have an account yet?</span>
                     <div className="flex items-center gap-1 cursor-pointer hover:scale-105 transition-transform font-bold">
                         <span className="text-lg">Sign up</span>
@@ -90,9 +91,8 @@ export default function Login() {
                 </div>
 
                 {/* Form Inputs */}
-                <form onSubmit = {handleSubmit} className="w-full flex flex-col gap-4 mb-6">
+                <form onSubmit={handleSubmit} className="w-full flex flex-col gap-4 mb-6">
                     
-
                     {/* Email Address */}
                     <div className="flex items-center w-full bg-white/50 border border-[#d4c4b5] rounded-full px-4 py-3 focus-within:ring-2 focus-within:ring-[#dcb38b] transition-all">
                         <svg className="w-5 h-5 fill-[#8a7a72] shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
@@ -100,7 +100,10 @@ export default function Login() {
                         </svg>
                         <input 
                             type="email" 
-                            placeholder="Email Address" value={email} onChange={(e) => setEmail(e.target.value)} required
+                            placeholder="Email Address" 
+                            value={email} 
+                            onChange={(e) => setEmail(e.target.value)} 
+                            required
                             className="w-full bg-transparent outline-none ml-3 text-[#3e2a1e] placeholder-[#8a7a72] font-medium"
                         />
                     </div>
@@ -112,24 +115,32 @@ export default function Login() {
                         </svg>
                         <input 
                             type={showpassword ? "text" : "password"}
-                            placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required
+                            placeholder="Password" 
+                            value={password} 
+                            onChange={(e) => setPassword(e.target.value)} 
+                            required
                             className="w-full bg-transparent outline-none ml-3 text-[#3e2a1e] placeholder-[#8a7a72] font-medium"
                         />
-                        <button type="button" onClick={() => setShowpassword(!showpassword)}> {showpassword ? (
-                            <svg className="w-5 h-5 fill-[#8a7a72] shrink-0 cursor-pointer hover:fill-[#3e2a1e]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
-                                <path d="M320 96C239.2 96 174.5 132.8 127.4 176.6C80.6 220.1 49.3 272 34.4 307.7C31.1 315.6 31.1 324.4 34.4 332.3C49.3 368 80.6 420 127.4 463.4C174.5 507.1 239.2 544 320 544C400.8 544 465.5 507.2 512.6 463.4C559.4 419.9 590.7 368 605.6 332.3C608.9 324.4 608.9 315.6 605.6 307.7C590.7 272 559.4 220 512.6 176.6C465.5 132.9 400.8 96 320 96zM176 320C176 240.5 240.5 176 320 176C399.5 176 464 240.5 464 320C464 399.5 399.5 464 320 464C240.5 464 176 399.5 176 320zM320 256C320 291.3 291.3 320 256 320C244.5 320 233.7 317 224.3 311.6C223.3 322.5 224.2 333.7 227.2 344.8C240.9 396 293.6 426.4 344.8 412.7C396 399 426.4 346.3 412.7 295.1C400.5 249.4 357.2 220.3 311.6 224.3C316.9 233.6 320 244.4 320 256z"/>
-                            </svg> 
+                        <button type="button" onClick={() => setShowpassword(!showpassword)}>
+                            {showpassword ? (
+                                <svg className="w-5 h-5 fill-[#8a7a72] shrink-0 cursor-pointer hover:fill-[#3e2a1e]" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+                                    <path d="M320 96C239.2 96 174.5 132.8 127.4 176.6C80.6 220.1 49.3 272 34.4 307.7C31.1 315.6 31.1 324.4 34.4 332.3C49.3 368 80.6 420 127.4 463.4C174.5 507.1 239.2 544 320 544C400.8 544 465.5 507.2 512.6 463.4C559.4 419.9 590.7 368 605.6 332.3C608.9 324.4 608.9 315.6 605.6 307.7C590.7 272 559.4 220 512.6 176.6C465.5 132.9 400.8 96 320 96zM176 320C176 240.5 240.5 176 320 176C399.5 176 464 240.5 464 320C464 399.5 399.5 464 320 464C240.5 464 176 399.5 176 320zM320 256C320 291.3 291.3 320 256 320C244.5 320 233.7 317 224.3 311.6C223.3 322.5 224.2 333.7 227.2 344.8C240.9 396 293.6 426.4 344.8 412.7C396 399 426.4 346.3 412.7 295.1C400.5 249.4 357.2 220.3 311.6 224.3C316.9 233.6 320 244.4 320 256z"/>
+                                </svg> 
                             ) : ( 
-                            <svg className="w-5 h-5 fill-[#8a7a72] shrink-0 cursor-pointer hover:fill-[#3e2a1e]" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokewidth="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                                <line x1="1" y1="1" x2="23" y2="23"></line>
-                            </svg> 
+                                <svg className="w-5 h-5 text-[#8a7a72] shrink-0 cursor-pointer hover:text-[#3e2a1e]" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                                </svg> 
                             )}
                         </button>
                     </div>
                             
-                    <button className="w-full bg-[#dcb38b] hover:bg-[#cba17a] text-[#3e2a1e] font-bold text-lg py-3 rounded-full flex items-center justify-center gap-2 transition-all shadow-md mb-6">
-                        Login
+                    <button 
+                        type="submit" 
+                        disabled={isloading}
+                        className="w-full bg-[#dcb38b] hover:bg-[#cba17a] text-[#3e2a1e] font-bold text-lg py-3 rounded-full flex items-center justify-center gap-2 transition-all shadow-md mb-6 disabled:opacity-60 cursor-pointer"
+                    >
+                        {isloading ? "Memproses..." : "Login"}
                     </button>
 
                 </form>
@@ -142,12 +153,21 @@ export default function Login() {
 
                 <div className="flex gap-4">
                     <button 
+                        type="button"
                         onClick={() => window.location.href = "http://localhost:8000/api/auth/google"} 
-                        className="w-12 h-12 bg-white/80 p-2 rounded-full flex items-center justify-center shadow-md hover:scale-105 hover:bg-white transition-all">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path d="M564 325.8C564 467.3 467.1 568 324 568C186.8 568 76 457.2 76 320C76 182.8 186.8 72 324 72C390.8 72 447 96.5 490.3 136.9L422.8 201.8C334.5 116.6 170.3 180.6 170.3 320C170.3 406.5 239.4 476.6 324 476.6C422.2 476.6 459 406.2 464.8 369.7L324 369.7L324 284.4L560.1 284.4C562.4 297.1 564 309.3 564 325.8z"/></svg>
+                        className="w-12 h-12 bg-white/80 p-2 rounded-full flex items-center justify-center shadow-md hover:scale-105 hover:bg-white transition-all cursor-pointer"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+                            <path d="M564 325.8C564 467.3 467.1 568 324 568C186.8 568 76 457.2 76 320C76 182.8 186.8 72 324 72C390.8 72 447 96.5 490.3 136.9L422.8 201.8C334.5 116.6 170.3 180.6 170.3 320C170.3 406.5 239.4 476.6 324 476.6C422.2 476.6 459 406.2 464.8 369.7L324 369.7L324 284.4L560.1 284.4C562.4 297.1 564 309.3 564 325.8z"/>
+                        </svg>
                     </button>
-                    <button className="w-12 h-12 bg-white/80 p-2 rounded-full flex items-center justify-center shadow-md hover:scale-105 hover:bg-white transition-all">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path d="M447.1 332.7C446.9 296 463.5 268.3 497.1 247.9C478.3 221 449.9 206.2 412.4 203.3C376.9 200.5 338.1 224 323.9 224C308.9 224 274.5 204.3 247.5 204.3C191.7 205.2 132.4 248.8 132.4 337.5C132.4 363.7 137.2 390.8 146.8 418.7C159.6 455.4 205.8 545.4 254 543.9C279.2 543.3 297 526 329.8 526C361.6 526 378.1 543.9 406.2 543.9C454.8 543.2 496.6 461.4 508.8 424.6C443.6 393.9 447.1 334.6 447.1 332.7zM390.5 168.5C417.8 136.1 415.3 106.6 414.5 96C390.4 97.4 362.5 112.4 346.6 130.9C329.1 150.7 318.8 175.2 321 202.8C347.1 204.8 370.9 191.4 390.5 168.5z"/></svg>
+                    <button 
+                        type="button"
+                        className="w-12 h-12 bg-white/80 p-2 rounded-full flex items-center justify-center shadow-md hover:scale-105 hover:bg-white transition-all cursor-pointer"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+                            <path d="M447.1 332.7C446.9 296 463.5 268.3 497.1 247.9C478.3 221 449.9 206.2 412.4 203.3C376.9 200.5 338.1 224 323.9 224C308.9 224 274.5 204.3 247.5 204.3C191.7 205.2 132.4 248.8 132.4 337.5C132.4 363.7 137.2 390.8 146.8 418.7C159.6 455.4 205.8 545.4 254 543.9C279.2 543.3 297 526 329.8 526C361.6 526 378.1 543.9 406.2 543.9C454.8 543.2 496.6 461.4 508.8 424.6C443.6 393.9 447.1 334.6 447.1 332.7zM390.5 168.5C417.8 136.1 415.3 106.6 414.5 96C390.4 97.4 362.5 112.4 346.6 130.9C329.1 150.7 318.8 175.2 321 202.8C347.1 204.8 370.9 191.4 390.5 168.5z"/>
+                        </svg>
                     </button>
                 </div>
             </div>
