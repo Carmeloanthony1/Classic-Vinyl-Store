@@ -51,6 +51,33 @@ export default function BuySingle(){
         fetch_product();
     }, [id, order_id]);
 
+
+    useEffect(() => {
+        if (!activeOrderId) return;
+
+        let intervalId;
+
+        const checkStatus = async () => {
+        try {
+            const res = await fetch(`http://localhost:8000/api/orders/${activeOrderId}/status`);
+            if (!res.ok) return;
+            const data = await res.json();
+
+            setOrderData((prev) => (prev ? { ...prev, status: data.status } : data));
+            if (["Paid", "Failed", "Expired"].includes(data.status)) {
+            clearInterval(intervalId);
+            }
+        } catch (err) {
+            console.error("Gagal cek status order:", err);
+        }
+        };
+
+        checkStatus();
+        intervalId = setInterval(checkStatus, 4000);
+
+        return () => clearInterval(intervalId);
+    }, [activeOrderId]);
+    
     if (loading) return <div className="text-black text-center mt-20 text-2xl">Memuat data...</div>;
     if (!orderData && !product) return <div className="text-black text-center mt-20 text-2xl">Produk tidak ditemukan.</div>;
 

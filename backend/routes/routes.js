@@ -53,7 +53,7 @@ const payment_info = new mongoose.Schema({
 });
 
 const order_schema = new mongoose.Schema({
-    order_id: String,
+    order_id: { type: String, index: true, unique: true},
     user_id: String,
     items: [
         {
@@ -283,6 +283,23 @@ router.post('/webhooks/xendit', verifyXenditToken, async (req, res) => {
         });
     }
 });
+
+router.get('/orders/:order_id/status', async (req, res) => {
+    try{
+        const order = await Order.findOne(
+            { order_id: req.params.order_id}, 
+            { status: 1, _id: 0}
+        );
+
+        if (!order) {
+            return res.status(404).json({ message: "Order tidak ditemukan" });
+        }
+
+        res.json({ status: order.status });
+    } catch (error) {
+        res.status(500).json({ message: "Gagal mengecek status", error: error.message });
+    }
+})
 
 router.get('/orders/:order_id', async (req, res) => {
     try{
