@@ -284,6 +284,35 @@ router.post('/webhooks/xendit', verifyXenditToken, async (req, res) => {
     }
 });
 
+router.get('/orders/unread-count', verify_token, async (req, res) => {
+    try {
+        const user = await User.findById(req.user.id, { last_seen_orders_at: 1 });
+
+        if (!user) return res.status(404).json({ count: 0 });
+        const filter = { user_id: req.user.id };
+
+        if (user.last_seen_orders_at) {
+            filter.created = { $gt: user.last_seen_orders_at };
+        }
+
+        const count = await Order.countDocuments(filter);
+        res.json({ count });
+    } catch (error) {
+        res.status(500).json({ message: "Gagal menghitung order baru", error: error.message });
+    }
+})
+
+router.get('/orders/mark-seen', verify-token, async (req, res) => {
+    try {
+        await User.findByIdAndUpdate(req.user.id,   {
+            $set: { last_seen_orders_at: new Date() }
+        });
+        res.json({ message: "Order sudah ditandai terbaca" });
+    } catch (error) {
+        res.status(500).json({ message: "Gagal memperbarui status baca", error: error.message });
+    }
+});
+
 router.get('/orders/:order_id/status', async (req, res) => {
     try{
         const order = await Order.findOne(
