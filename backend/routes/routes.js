@@ -214,28 +214,37 @@ function verifyXenditToken(req, res, next) {
 }
 
 router.post('/webhooks/xendit', verifyXenditToken, async (req, res) => {
-    try{
-        const { external_id, status, payment_id, amount } = req.body;
+    try {
+        const body = req.body || {};
+        const data = body.data || body;
 
-        if (!external_id || !status ) {
+        const rawStatus = String(body.status || data.status || "").toUpperCase();
+
+        const orderId =
+            body.external_id ||
+            body.reference_id ||
+            data.reference_id ||
+            data.external_id ||
+            data.metadata?.external_id;
+
+        const receivedAmount =
+            body.paid_amount ??
+            body.amount ??
+            data.capture_amount ??
+            data.charge_amount ??
+            data.paid_amount ??
+            data.amount;
+
+        if (!orderId || !rawStatus) {
             return res.status(400).json({ message: "Payload tidak lengkap" });
         }
 
-        const order = await Order.findOne({ order_id: external_id });
+        const order = await Order.findOne({ order_id: orderId });
 
-        if(!order){
-            return res.status(404).json({ message: "Order tidak di temukan" });
+        if (!order) {
+            return res.status(404).json({ message: "Order tidak ditemukan" });
         }
-        
-        const rawStatus = (req.body.status || req.body.data?.status || "").toUpperCase();
 
-        let newStatus = "Pending";
-        if (["PAID", "SETTLED", "SUCCEEDED", "COMPLETED"].includes(rawStatus)) {
-            newStatus = "Paid";
-        } else if (["EXPIRED", "FAILED"].includes(rawStatus)) {
-            newStatus = "Failed";
-        }
-        
         if (order.status === "Paid") {
             return res.status(200).json({
                 message: "Order sudah Paid sebelumnya",
@@ -246,25 +255,24 @@ router.post('/webhooks/xendit', verifyXenditToken, async (req, res) => {
 
         const expectedAmount = Number(order.payment_info?.expected_amount ?? order.total_price);
 
-        if (status === "PAID") {
-
-            if (typeof amount !== "number" || Number(amount) !== expectedAmount) {
+        if (["PAID", "SETTLED", "SUCCEEDED", "COMPLETED"].includes(rawStatus)) {
+            if (receivedAmount === undefined || Number(receivedAmount) !== expectedAmount) {
                 return res.status(400).json({
                     message: "Nominal pembayaran tidak sesuai dengan total tagihan",
                     expected_amount: expectedAmount,
-                    received_amount: amount,
+                    received_amount: receivedAmount,
                 });
             }
 
             order.status = "Paid";
             await order.save();
-        } else if (status === "EXPIRED") {
-            order.status = "Expired";
+        } else if (["EXPIRED", "FAILED", "VOIDED"].includes(rawStatus)) {
+            order.status = rawStatus === "EXPIRED" ? "Expired" : "Failed";
             await order.save();
         }
 
         return res.status(200).json({
-            message: "Webhook di terima dan status order di perbarui",
+            message: "Webhook diterima dan status order diperbarui",
             order_id: order.order_id,
             status: order.status
         });
