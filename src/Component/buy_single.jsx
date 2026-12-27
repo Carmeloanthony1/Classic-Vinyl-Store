@@ -53,23 +53,24 @@ export default function BuySingle(){
 
 
     useEffect(() => {
-        if (!activeOrderId) return;
+        const currentStatus = orderData?.status;
+        if (!activeOrderId || ["Paid", "Failed", "Expired"].includes(currentStatus)) return;
 
         let intervalId;
 
         const checkStatus = async () => {
-        try {
-            const res = await fetch(`http://localhost:8000/api/orders/${activeOrderId}/status`);
-            if (!res.ok) return;
-            const data = await res.json();
+            try {
+                const res = await fetch(`http://localhost:8000/api/orders/${activeOrderId}/status`);
+                if (!res.ok) return;
+                const data = await res.json();
 
-            setOrderData((prev) => (prev ? { ...prev, status: data.status } : data));
-            if (["Paid", "Failed", "Expired"].includes(data.status)) {
-            clearInterval(intervalId);
+                setOrderData((prev) => (prev ? { ...prev, status: data.status } : data));
+                if (["Paid", "Failed", "Expired"].includes(data.status)) {
+                clearInterval(intervalId);
+                }
+            } catch (err) {
+                console.error("Gagal cek status order:", err);
             }
-        } catch (err) {
-            console.error("Gagal cek status order:", err);
-        }
         };
 
         checkStatus();
