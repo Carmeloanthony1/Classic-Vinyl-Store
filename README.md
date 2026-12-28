@@ -1,16 +1,22 @@
-# React + Vite
+# Classic Vinyl Store
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplikasi web toko piringan hitam (*vinyl*) yang dibangun menggunakan React, Vite, dan Tailwind CSS. *(Masih dalam tahap pengembangan)*
 
-Currently, two official plugins are available:
+## Fitur yang Tersedia
+- **Autentikasi User**: Login, Sign Up, serta integrasi Google OAuth.
+- **Auto-Refresh Token**: Pembaruan `access_token` otomatis menggunakan `refresh_token` via helper `fetchWithAuth`.
+- **Katalog & Detail Produk**: Menampilkan detail vinyl, daftar lagu, pengaturan kuantitas, serta tombol tambah ke keranjang dan beli langsung.
+- **Keranjang Belanja (Cart)**: Menyimpan item pilihan di `localStorage` dengan penanda jumlah item.
+- **Riwayat Pesanan (My Orders)**: Menampilkan daftar pesanan yang dikelompokkan berdasarkan tanggal, status pembayaran (`Paid`, `Pending`, `Expired`/`Failed`), dan fitur hapus pesanan.
+- **Pembayaran (Payment)**: Terhubung langsung dari halaman detail produk maupun pesanan berstatus *Pending*.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Teknologi yang Digunakan
+- **Frontend**: React, Vite, React Router, Tailwind CSS
+- **Backend**: Node.js, Express, MongoDB, JWT Authentication *(berjalan di `http://localhost:8000`)*
 
-## React Compiler
+## Cara Menjalankan (Lokal)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+1. Clone repository ini:
+   ```bash
+   git clone <url-repo-kamu>
+   cd <nama-folder-project>
