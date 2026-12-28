@@ -117,10 +117,31 @@ export default function Orders() {
   return (
     <div className="min-h-screen w-full bg-[#faf8f0] px-6 py-8 md:px-12">
       <div className="mx-auto max-w-4xl">
+        {/* Back Button */}
+        <Link
+          to="/Home"
+          className="mb-4 inline-flex w-fit items-center gap-2 text-sm font-semibold text-[#8a6d3b] transition hover:text-[#5c3a21]"
+        >
+          <svg
+            className="h-4 w-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M15 19l-7-7 7-7"
+            />
+          </svg>
+          <span>Back</span>
+        </Link>
+
         {/* Header */}
         <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="font-cinzel text-3xl font-bold text-[#5c3a21]">
+            <h1 className="text-3xl font-bold text-[#5c3a21]">
               My Orders
             </h1>
             <p className="mt-1 text-sm text-[#8a6d3b]">
