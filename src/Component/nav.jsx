@@ -62,13 +62,27 @@ export default function Nav(){
     fetchOrderCount();
   }, [location.pathname]);
 
-  const handle_logout = () => {
-    localStorage.removeItem("access_token");
-    localStorage.removeItem("refresh_token");
-    localStorage.removeItem("user");
+  const handle_logout = async () => {
+    const refresh_token = localStorage.getItem("refresh_token");
 
-    navigate("/login");
-    window.location.reload();
+    try {
+      if (refresh_token) {
+        await fetch("http://localhost:8000/api/logout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ refresh_token }),
+        });
+      }
+    } catch (err) {
+      console.error("Gagal logout di server:", err);
+    } finally {
+      localStorage.removeItem("access_token");
+      localStorage.removeItem("refresh_token");
+      localStorage.removeItem("user");
+
+      navigate("/Login");
+      window.location.reload();
+    }
   };
 
   const firstname = user ? user.name.split(" ")[0] : "";
