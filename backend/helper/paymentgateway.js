@@ -74,11 +74,13 @@ async function createQRIS({ external_id, amount }) {
   };
 }
 
-async function createGopay({ external_id, amount, user_id }) {
+async function createGopay({ external_id, amount, product_id }) {
   const expirationDate = new Date(Date.now() + 5 * 60 * 1000).toISOString();
   const numericAmount = Number(amount);
 
-  const paymentPageUrl = (user_id ? `${baseUrl}/Payment/${user_id}/${external_id}`: `${baseUrl}/`);
+  const paymentPageUrl = product_id
+    ? `${baseUrl}/Payment/${product_id}/${external_id}`
+    : `${baseUrl}/`;
 
   const payload = {
     reference_id: external_id,

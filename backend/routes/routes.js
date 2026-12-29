@@ -520,9 +520,14 @@ router.post('/orders/:order_id/pay-gopay', async (req, res) => {
             });
         }
 
+        const firstProductId = order.items?.[0]?.product_id
+            ? String(order.items[0].product_id)
+            : null;
+
         const payment_info = await createPayment("GOPAY", {
             external_id: order.order_id,
-            amount: Number(order.total_price)
+            amount: Number(order.total_price),
+            product_id: firstProductId
         });
 
         order.payment_info = payment_info;

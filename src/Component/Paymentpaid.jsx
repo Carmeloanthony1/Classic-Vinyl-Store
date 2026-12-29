@@ -36,7 +36,8 @@ export default function PaymentPaid({ orderData, onClose }) {
 
   // Jika order BELUM paid, jangan tampilkan halaman Paid!
   if (!isPaid) {
-    const userId = order.user_id?._id || order.user_id;
+    const firstProduct = order.items?.[0]?.product_id;
+    const productId = firstProduct?._id || firstProduct;
     const targetOrderId = order.order_id || activeOrderId;
 
     return (
@@ -58,8 +59,8 @@ export default function PaymentPaid({ orderData, onClose }) {
           </p>
           <button
             onClick={() =>
-              userId
-                ? navigate(`/Payment/${userId}/${targetOrderId}`, { replace: true })
+              productId
+                ? navigate(`/Payment/${productId}/${targetOrderId}`, { replace: true })
                 : navigate("/Home", { replace: true })
             }
             className="w-full py-3 rounded-xl bg-[#5c3d2e] text-white font-semibold hover:bg-[#4a3125] transition"
