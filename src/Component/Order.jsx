@@ -214,6 +214,7 @@ export default function Orders() {
                   {dateOrders.map((order) => {
                     const firstItem = order.items?.[0];
                     const product = firstItem?.product_id;
+                    const isMembership = firstItem?.item_type === "membership";
                     const extraCount = (order.items?.length || 0) - 1;
 
                     return (
@@ -222,14 +223,18 @@ export default function Orders() {
                         className="flex items-center justify-between gap-4 px-5 py-4"
                       >
                         <div className="flex items-center gap-4 min-w-0">
-                          <img
-                            src={product?.cover || "/Vinylgacor.png"}
-                            alt={product?.title || "Vinyl"}
-                            className="h-16 w-16 rounded-lg object-cover border border-[#a58141]/20 flex-shrink-0"
-                          />
+                          {isMembership ? (
+                            <div className="h-16 w-16 rounded-lg border border-[#c89d54] bg-[#f9ebd2] flex items-center justify-center text-center text-[10px] font-cinzel font-bold text-[#2b1a10] flex-shrink-0">CVC<br />PASS</div>
+                          ) : (
+                            <img
+                              src={product?.cover || "/Vinylgacor.png"}
+                              alt={product?.title || "Vinyl"}
+                              className="h-16 w-16 rounded-lg object-cover border border-[#a58141]/20 flex-shrink-0"
+                            />
+                          )}
                           <div className="min-w-0">
                             <h3 className="truncate text-base font-bold text-[#5c3a21]">
-                              {product?.title || "Vinyl Product"}
+                              {isMembership ? (firstItem.title || "Classic Vinyl Club") : product?.title || "Vinyl Product"}
                               {extraCount > 0 && (
                                 <span className="ml-2 text-xs font-normal text-[#8a6d3b]">
                                   +{extraCount} item lainnya
@@ -237,7 +242,7 @@ export default function Orders() {
                               )}
                             </h3>
                             <p className="text-xs text-[#8a6d3b] mt-0.5">
-                              {product?.artist || "Classic Vinyl Store"} • Qty:{" "}
+                              {isMembership ? (firstItem.subtitle || "Official Pass • 12 Months") : product?.artist || "Classic Vinyl Store"} • Qty:{" "}
                               {firstItem?.quantity || 1} •{" "}
                               <span className="font-semibold text-[#5c3a21]">
                                 {formatRupiah(order.total_price)}
@@ -248,9 +253,9 @@ export default function Orders() {
                               <span className="rounded-md bg-[#a58141]/10 px-2 py-0.5 text-[11px] font-semibold text-[#5c3a21]">
                                 #{order.order_id}
                               </span>
-                              {order.status === "Pending" && product?._id && (
+                              {order.status === "Pending" && (isMembership || product?._id) && (
                                 <Link
-                                  to={`/Payment/${product._id}/${order.order_id}`}
+                                  to={`/Payment/${isMembership ? "membership" : product._id}/${order.order_id}`}
                                   className="text-xs font-semibold text-[#a58141] hover:underline"
                                 >
                                   Bayar Sekarang →

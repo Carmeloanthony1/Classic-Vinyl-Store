@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { fetchWithAuth } from "../utils/fetchWithAuth";
 
 const BENEFITS = [
   "10% Off All Records & Merchandise",
@@ -41,9 +42,43 @@ function GoldCheckIcon() {
 
 export default function Member() {
   const navigate = useNavigate();
-  const [joinedNotice, setJoinedNotice] = useState(false);
+  const [joining, setJoining] = useState(false);
+  const [joinError, setJoinError] = useState("");
 
   const formattedPrice = `Rp ${MEMBERSHIP_PLAN.price.toLocaleString("id-ID")}`;
+
+  const handleJoin = async () => {
+    if (!localStorage.getItem("access_token")) {
+      navigate("/Login");
+      return;
+    }
+
+    setJoining(true);
+    setJoinError("");
+    try {
+      const response = await fetchWithAuth("http://localhost:8000/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: [{ item_type: "membership", quantity: 1 }],
+        }),
+      });
+
+      if (response.status === 401) {
+        navigate("/Login");
+        return;
+      }
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.order_id) {
+        throw new Error(data.message || "Gagal membuat order membership.");
+      }
+      navigate(`/Payment/membership/${data.order_id}`);
+    } catch (error) {
+      setJoinError(error.message || "Gagal membuat order membership.");
+    } finally {
+      setJoining(false);
+    }
+  };
 
   return (
     <div className="w-full min-h-screen p-4 sm:p-6 md:p-10 flex justify-center items-center font-serif">
@@ -241,19 +276,16 @@ export default function Member() {
                 <div className="mt-4 flex flex-col gap-2">
                   <button
                     type="button"
-                    onClick={() => setJoinedNotice(true)}
-                    className="w-full py-3 px-6 rounded-full bg-[#2b1a10] text-[#f9ebd2] border border-[#c89d54]/80 font-cinzel font-bold text-sm md:text-base tracking-[0.16em] uppercase shadow-[0_6px_16px_rgba(43,26,16,0.24)] hover:bg-[#3e2618] active:scale-[0.99] transition cursor-pointer"
+                    onClick={handleJoin}
+                    disabled={joining}
+                    className="w-full py-3 px-6 rounded-full bg-[#2b1a10] text-[#f9ebd2] border border-[#c89d54]/80 font-cinzel font-bold text-sm md:text-base tracking-[0.16em] uppercase shadow-[0_2px_6px_rgba(43,26,16,0.16)] hover:bg-[#3e2618] disabled:opacity-60 active:scale-[0.99] transition cursor-pointer"
                   >
-                    Join Now
+                    {joining ? "Creating Order..." : "Join Now"}
                   </button>
 
-                  {joinedNotice ? (
-                    <p
-                      role="status"
-                      className="text-center text-xs text-[#2b1a10] bg-[#f9ebd2] border border-[#c89d54]/70 rounded-lg px-3 py-1.5"
-                    >
-                      Membership checkout is coming soon. Thanks for joining the
-                      Classic Vinyl Club waitlist!
+                  {joinError ? (
+                    <p role="alert" className="text-center text-xs text-[#8b2f20] bg-[#fffdf9] border border-[#c89d54]/70 rounded-lg px-3 py-1.5">
+                      {joinError}
                     </p>
                   ) : (
                     <p className="text-center text-[11px] text-[#6d4d35] tracking-wide">

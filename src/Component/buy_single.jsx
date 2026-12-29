@@ -42,6 +42,7 @@ export default function BuySingle(){
     const isPaid = orderData?.status?.toLowerCase() === "paid";
     
     const activeOrderId = order_id || orderData?.order_id;
+    const isMembership = id === "membership" || orderData?.items?.some((item) => item.item_type === "membership");
 
     const handleSelectPayment = (methodId) => {
         setSelected_payment(methodId);
@@ -66,7 +67,7 @@ export default function BuySingle(){
                         }
                     }
                 }
-                if (id) {
+                if (id && id !== "membership") {
                     const response = await fetch(`http://localhost:8000/api/products/${id}`);
                     if (response.ok) {
                         const data = await response.json();
@@ -115,7 +116,7 @@ export default function BuySingle(){
 
     // Ambil quantity dari halaman sebelumnya
     const quantity = location.state?.quantity ?? (Number(localStorage.getItem(`qty_${id}`)) || 1);
-    const price = Number(product?.price) || 0;
+    const price = isMembership ? 149000 : Number(product?.price) || 0;
     const totalprice = orderData ? Number(orderData.total_price) || 0 : price * quantity;
 
 
@@ -208,7 +209,10 @@ export default function BuySingle(){
                     {/* Kotak Ringkasan + Badge Status */}
                     <div className="bg-[#fee7d1] rounded-xl text-black p-4 flex flex-col gap-1 border border-[#f0d8bc]">
                         <div className="flex items-center justify-between gap-2">
-                            <h2 className="font-bold text-lg text-gray-600">Total Pembayaran</h2>
+                            <div>
+                                <h2 className="font-bold text-lg text-gray-600">{isMembership ? "Classic Vinyl Club" : "Total Pembayaran"}</h2>
+                                {isMembership && <p className="text-sm text-[#9e742d]">Official Pass • 12 Months</p>}
+                            </div>
                             <span
                                 className={
                                     isPaid

@@ -29,14 +29,16 @@ export default function PaymentPaid({ orderData, onClose }) {
 
   const handleClose = () => {
     if (onClose) return onClose();
-    navigate("/Home", { replace: true });
+    navigate(isMembership ? "/orders" : "/Home", { replace: true });
   };
 
   const isPaid = order.status?.toLowerCase() === "paid";
+  const isMembership = order.items?.some((item) => item.item_type === "membership");
 
   // Jika order BELUM paid, jangan tampilkan halaman Paid!
   if (!isPaid) {
-    const firstProduct = order.items?.[0]?.product_id;
+    const firstItem = order.items?.[0];
+    const firstProduct = firstItem?.product_id;
     const productId = firstProduct?._id || firstProduct;
     const targetOrderId = order.order_id || activeOrderId;
 
@@ -59,8 +61,11 @@ export default function PaymentPaid({ orderData, onClose }) {
           </p>
           <button
             onClick={() =>
-              productId
-                ? navigate(`/Payment/${productId}/${targetOrderId}`, { replace: true })
+              isMembership || productId
+                ? navigate(
+                    `/Payment/${isMembership ? "membership" : productId}/${targetOrderId}`,
+                    { replace: true }
+                  )
                 : navigate("/Home", { replace: true })
             }
             className="w-full py-3 rounded-xl bg-[#5c3d2e] text-white font-semibold hover:bg-[#4a3125] transition"
@@ -125,7 +130,9 @@ export default function PaymentPaid({ orderData, onClose }) {
                   className="flex items-center justify-between text-sm text-gray-800"
                 >
                   <span>
-                    {item.product_id?.title || `Item #${idx + 1}`} ×{" "}
+                    {item.item_type === "membership"
+                      ? `${item.title || "Classic Vinyl Club"} (${item.subtitle || "Official Pass • 12 Months"})`
+                      : item.product_id?.title || `Item #${idx + 1}`} ×{" "}
                     {item.quantity || 1}
                   </span>
                   <span>{formatRupiah(item.total)}</span>

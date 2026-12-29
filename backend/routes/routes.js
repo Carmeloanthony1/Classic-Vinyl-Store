@@ -56,7 +56,10 @@ const order_schema = new mongoose.Schema({
     user_id: String,
     items: [
         {
-            product_id: { type: mongoose.Schema.Types.ObjectId, ref: "Product" },
+            item_type: { type: String, enum: ["product", "membership"], default: "product" },
+            product_id: { type: mongoose.Schema.Types.ObjectId, ref: "Product", default: null },
+            title: String,
+            subtitle: String,
             quantity: Number,
             price: Number,
             total: Number,
@@ -180,6 +183,38 @@ router.post('/orders', verify_token, async (req, res) => {
 
         if (!Array.isArray(items) || items.length === 0){
             return res.status(400).json({message: "Barang tidak boleh kosong"})
+        }
+
+        const membershipItems = items.filter((item) => item.item_type === "membership");
+        if (membershipItems.length > 0) {
+            if (items.length !== 1) {
+                return res.status(400).json({ message: "Membership order harus berisi satu item" });
+            }
+            const quantity = 1;
+            const total = 149000;
+            const order_id = `ORD-${generate_id()}`;
+            const new_order = new Order({
+                order_id,
+                user_id: req.user.id,
+                items: [{
+                    item_type: "membership",
+                    product_id: null,
+                    title: "Classic Vinyl Club",
+                    subtitle: "Official Pass • 12 Months",
+                    quantity,
+                    price: 149000,
+                    total,
+                }],
+                total_price: total,
+                payment_info: null
+            });
+            await new_order.save();
+            return res.status(200).json({
+                message: "Order membership berhasil dibuat",
+                order_id,
+                total_price: total,
+                payment_info: new_order.payment_info
+            });
         }
 
         const product_id = items.map((item) => item.product_id);
@@ -522,7 +557,7 @@ router.post('/orders/:order_id/pay-gopay', async (req, res) => {
 
         const firstProductId = order.items?.[0]?.product_id
             ? String(order.items[0].product_id)
-            : null;
+            : (order.items?.[0]?.item_type === "membership" ? "membership" : null);
 
         const payment_info = await createPayment("GOPAY", {
             external_id: order.order_id,

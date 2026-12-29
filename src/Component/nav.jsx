@@ -89,10 +89,10 @@ export default function Nav(){
 
   return (
     <nav className="w-full flex justify-between items-center px-4 py-3 bg-[#ffffe6] border-b border-[#CBA052]/20 text-[#F5F1E1] font-cinzel select-none">
-      <a href = "/home" className="flex flex-col justify-center items-center gap-1 cursor-pointer">
-        <img className = "w-12 h-12 object-cover border-2 border-[#a58141] rounded-full" src="/logo.png" alt="logo"/>
+      <Link to="/Home" className="flex flex-col justify-center items-center gap-1 cursor-pointer">
+        <img className="w-12 h-12 object-cover border-2 border-[#a58141] rounded-full" src="/logo.png" alt="logo"/>
         <span className="text-[#a58141] font-bold">Classic Vinyl Store</span>
-      </a>
+      </Link>
       <ol className="flex flex-row items-center space-x-46 text-xl">
         <li className="text-[#a58141] font-bold cursor-pointer">Product</li>
         <li className="text-[#a58141] font-bold cursor-pointer">About</li>
@@ -133,21 +133,6 @@ export default function Nav(){
                 {isDropdownOpen && (
                   <div className="absolute right-0 top-full pt-1 w-44 z-50">
                     <div className="rounded-lg bg-[#ffffe6] border border-[#a58141]/30 shadow-lg py-2 font-sans">
-                      <Link
-                        to="/profile"
-                        onClick={() => setIsDropdownOpen(false)}
-                        className="block px-4 py-2 text-sm font-medium text-[#5c3a21] hover:bg-[#a58141]/15 transition"
-                      >
-                        Profile
-                      </Link>
-                      <Link
-                        to="/settings"
-                        onClick={() => setIsDropdownOpen(false)}
-                        className="block px-4 py-2 text-sm font-medium text-[#5c3a21] hover:bg-[#a58141]/15 transition"
-                      >
-                        Setting
-                      </Link>
-                      <div className="my-1 border-t border-[#a58141]/20" />
                       <button
                         type="button"
                         onClick={handle_logout}
