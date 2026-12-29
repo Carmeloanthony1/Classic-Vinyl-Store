@@ -1,21 +1,15 @@
-import React, {useState, useEffect} from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation} from "react-router-dom";
 import { fetchWithAuth } from "../utils/fetchWithAuth";
 export default function Nav(){
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => {
+    const stored_user = localStorage.getItem("user");
+    return stored_user ? JSON.parse(stored_user) : null;
+  });
   const [orderCount, setOrderCount] = useState(0);
   const location = useLocation();
   const navigate = useNavigate();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-
-  useEffect(() => {
-    const stored_user = localStorage.getItem("user");
-    if (stored_user) {
-      setUser(JSON.parse(stored_user));
-    } else {
-      setUser(null);
-    }
-  }, [location.pathname]);
 
   useEffect(() => {
     const loadUser = async () => {

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useSearchParams, Link } from "react-router-dom";
 import Search from "./Component/searchbar";
 export default function Category(){
@@ -6,11 +6,13 @@ export default function Category(){
     const [product_categories, setProduct_categories] = useState([]);
     const [loading, setLoading] = useState(true);    
     const [error, setError] = useState(false);
-    const [search_params, setSearch_params] = useSearchParams();
+    const [search_params] = useSearchParams();
 
     
     useEffect(() => {
         const fetch_product = async () => {
+            setLoading(true);
+            setError(false);
             const raw_search = search_params.get("search");
             const value = (!raw_search || raw_search === "null") ? "" : raw_search;
             try {
@@ -23,7 +25,9 @@ export default function Category(){
             } catch (error){
                 setError(true);
                 console.error("Terdapat error saat ingin melakukan fetch", error);
-            } 
+            } finally {
+                setLoading(false);
+            }
         };
         fetch_product();
     }, [category, search_params]);
@@ -36,16 +40,22 @@ export default function Category(){
                 </div>
             </div>
             <div>
+            {loading ? (
+                <p className="text-center text-2xl mt-12">Memuat produk...</p>
+            ) : error ? (
+                <p className="text-center text-2xl text-red-600 mt-12">Gagal memuat produk.</p>
+            ) : (
             <ul className="grid grid-cols-4">{product_categories.map((product) => (
                 <li key={product._id} className="flex justify-center items-center margin-0 mb-24 gap-3 flex-col">
                     <Link to = {`/product/${product._id}`}>
                         <div className="border border-gray-300 p-4 rounded-xl hover:scale-105 hover:shadow-2xl hover:border-[#8B6B4A] duration-300">
-                            <img onClick = ""className = "w-80 h-80" src={product.cover}/>
+                            <img className = "w-80 h-80" src={product.cover} alt={product.title}/>
                         </div>
                     </Link>
                 </li>
             ))}
             </ul>
+            )}
             </div>
 
         </div> 

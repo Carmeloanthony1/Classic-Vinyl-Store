@@ -1,4 +1,4 @@
-import { react, useState} from 'react';
+import { useState } from 'react';
 
 export default function Bca_Paymentpanel({
     orderId, totalAmount, items = [], customerName = "Customer CVS",
@@ -8,8 +8,6 @@ export default function Bca_Paymentpanel({
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [copied, setCopied] = useState(false);
-    const [orderStatus, setOrderStatus] = useState("Pending");
-    const isPaid = orderStatus?.toLowerCase() === "paid";
 
 
     async function handleCreateBCAVA() {

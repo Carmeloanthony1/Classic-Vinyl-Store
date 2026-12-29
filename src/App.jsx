@@ -1,4 +1,3 @@
-import React from "react";
 import Nav from "./Component/nav";
 import { Routes, Route, useLocation } from "react-router-dom";
 import Home from "./Component/home";

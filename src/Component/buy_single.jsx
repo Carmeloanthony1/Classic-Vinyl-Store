@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom"; 
 import Bca_Paymentpanel from "./BCA_paymentpanel";
 import QRIS_paymentpanel from "./QRIS_paymentpanel";
@@ -77,7 +77,7 @@ export default function BuySingle(){
         intervalId = setInterval(checkStatus, 4000);
 
         return () => clearInterval(intervalId);
-    }, [activeOrderId]);
+    }, [activeOrderId, orderData?.status]);
     
     if (loading) return <div className="text-black text-center mt-20 text-2xl">Memuat data...</div>;
     if (!orderData && !product) return <div className="text-black text-center mt-20 text-2xl">Produk tidak ditemukan.</div>;

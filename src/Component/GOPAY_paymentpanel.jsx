@@ -1,4 +1,4 @@
-import React, { useState, useEffect} from "react";
+import { useState, useEffect } from "react";
 
 function formatCountdown(time) {
   if (time <= 0) return "00:00";
@@ -19,21 +19,14 @@ export default function GOPAY_paymentpanel({
     const [error, setError] = useState("");
     const [remainingTime, setRemainingTime] = useState(0);
 
-    useEffect(() => {
-        if (initialPaymentInfo?.method === "GOPAY") {
-            setGopayInfo(initialPaymentInfo);
-        }
-    }, [initialPaymentInfo]);
+    const activeGopayInfo =
+      gopayInfo || (initialPaymentInfo?.method === "GOPAY" ? initialPaymentInfo : null);
+    const expTime = activeGopayInfo?.expiration_date
+      ? new Date(activeGopayInfo.expiration_date).getTime()
+      : 0;
 
     useEffect(() => {
-        const expTime = gopayInfo?.expiration_date
-        ? new Date(gopayInfo.expiration_date).getTime()
-        : 0;
-
-        if (!expTime) {
-            setRemainingTime(0);
-            return;
-        }
+        if (!expTime) return;
 
         const updateTimer = () => {
         setRemainingTime(Math.max(0, expTime - Date.now()));
@@ -42,7 +35,9 @@ export default function GOPAY_paymentpanel({
         updateTimer();
         const interval = setInterval(updateTimer, 1000);
         return () => clearInterval(interval);
-    }, [gopayInfo?.expiration_date]);
+    }, [expTime]);
+
+    const effectiveRemainingTime = expTime ? remainingTime : 0;
 
     const handleCreateGoPay = async () => {
     if (!orderId) {
@@ -75,11 +70,11 @@ export default function GOPAY_paymentpanel({
     }
   };
 
-  const isExpired = Boolean(gopayInfo?.expiration_date) && remainingTime <= 0;
-  const payUrl = gopayInfo?.checkout_url || gopayInfo?.deeplink_url;
+  const isExpired = Boolean(activeGopayInfo?.expiration_date) && effectiveRemainingTime <= 0;
+  const payUrl = activeGopayInfo?.checkout_url || activeGopayInfo?.deeplink_url;
   const hasActiveSession =
-    gopayInfo?.method === "GOPAY" &&
-    (Boolean(gopayInfo?.charge_id) || Boolean(payUrl) || Boolean(gopayInfo?.expiration_date)) &&
+    activeGopayInfo?.method === "GOPAY" &&
+    (Boolean(activeGopayInfo?.charge_id) || Boolean(payUrl) || Boolean(activeGopayInfo?.expiration_date)) &&
     !isExpired;
 
   return (
@@ -110,13 +105,13 @@ export default function GOPAY_paymentpanel({
         <div className="flex flex-col items-center gap-3 text-center">
           <div className="w-full flex items-center justify-between bg-[#fee7d1]/70 px-3.5 py-2 rounded-xl text-sm">
             <span className="text-gray-700 font-medium">Sisa Waktu</span>
-            <span className="font-bold text-[#5c3a21]">{formatCountdown(remainingTime)}</span>
+            <span className="font-bold text-[#5c3a21]">{formatCountdown(effectiveRemainingTime)}</span>
           </div>
 
           <p className="text-sm text-gray-600">
             Total Tagihan:{" "}
             <strong className="text-gray-900">
-              Rp {Number(gopayInfo?.amount ?? totalAmount ?? 0).toLocaleString("id-ID")}
+              Rp {Number(activeGopayInfo?.amount ?? totalAmount ?? 0).toLocaleString("id-ID")}
             </strong>
           </p>
 
@@ -131,7 +126,7 @@ export default function GOPAY_paymentpanel({
             </a>
           ) : (
             <div className="w-full p-3 rounded-xl bg-[#fcf9f2] border border-[#e5c5a3] text-xs text-gray-600">
-              Permintaan GoPay tercatat (ID: <span className="font-mono">{gopayInfo?.charge_id || "-"}</span>).
+              Permintaan GoPay tercatat (ID: <span className="font-mono">{activeGopayInfo?.charge_id || "-"}</span>).
               Link checkout tidak dikembalikan pada mode tes ini—gunakan simulasi webhook untuk menguji status{" "}
               <strong>PAID</strong>.
             </div>

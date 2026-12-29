@@ -74,7 +74,7 @@ async function createQRIS({ external_id, amount }) {
   };
 }
 
-async function createGopay({ external_id, amount, user_id, redirect_url }) {
+async function createGopay({ external_id, amount, user_id }) {
   const expirationDate = new Date(Date.now() + 5 * 60 * 1000).toISOString();
   const numericAmount = Number(amount);
 

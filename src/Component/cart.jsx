@@ -1,23 +1,18 @@
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { fetchWithAuth } from "../utils/fetchWithAuth";
 export default function Cart() {
   const navigate = useNavigate();
-  const { id, order_id } = useParams();
-  const [cart_items, setCart_items] = useState([]);
-  const [isprocess, setIsprocess] = useState(false);
-  const [quantity, setQuantity] = useState(1)
-
-  useEffect(() => {
+  const { id } = useParams();
+  const [cart_items, setCart_items] = useState(() => {
     const saved_cart = JSON.parse(localStorage.getItem("cart")) || [];
-    setCart_items(
-      saved_cart.map((item) => ({
-        ...item,
-        selected: item.selected ?? true,
-        quantity: item.quantity || item.qty || 1,
-      }))
-    );
-  }, []);
+    return saved_cart.map((item) => ({
+      ...item,
+      selected: item.selected ?? true,
+      quantity: item.quantity || item.qty || 1,
+    }));
+  });
+  const [isprocess, setIsprocess] = useState(false);
 
   const order = async () => {
     if (isprocess) return;

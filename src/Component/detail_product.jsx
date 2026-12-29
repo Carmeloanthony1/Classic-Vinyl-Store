@@ -1,7 +1,6 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import List_song from "./list_song";
-import Cart from "./cart";
 import { fetchWithAuth } from "../utils/fetchWithAuth";
 
 export default function Detail() {
@@ -11,31 +10,28 @@ export default function Detail() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
 
-    const [quantity, setQuantity] = useState(1);
+    const [prevId, setPrevId] = useState(id);
+    const [quantity, setQuantity] = useState(() => {
+        const savedQty = id ? localStorage.getItem(`qty_${id}`) : null;
+        return savedQty ? Number(savedQty) : 1;
+    });
     const [isprocess, setIsprocess] = useState(false);
-    const [cartCount, setCartCount] = useState(0);
+    const [cartCount, setCartCount] = useState(() => {
+        const cartString = localStorage.getItem("cart");
+        return cartString ? JSON.parse(cartString).length : 0;
+    });
 
-    useEffect(() => {
-        if (id) {
-            const savedQty = localStorage.getItem(`qty_${id}`);
-            setQuantity(savedQty ? Number(savedQty) : 1);
-        }
-    }, [id]);
+    if (prevId !== id) {
+        setPrevId(id);
+        const savedQty = id ? localStorage.getItem(`qty_${id}`) : null;
+        setQuantity(savedQty ? Number(savedQty) : 1);
+    }
 
     useEffect(() => {
         if (id) {
             localStorage.setItem(`qty_${id}`, quantity);
         }
     }, [quantity, id]);
-
-    // jumlah cart
-    useEffect(() => {
-        const cartString = localStorage.getItem("cart");
-        if (cartString) {
-            const cart = JSON.parse(cartString);
-            setCartCount(cart.length);
-        }
-    }, []);
 
     useEffect(() => {
         const fetch_detail = async () => {

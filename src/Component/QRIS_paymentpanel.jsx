@@ -1,4 +1,4 @@
-import React, { useEffect, useState} from 'react';
+import { useEffect, useState } from 'react';
 import { QRCodeSVG } from "qrcode.react";
 
 export default function QRIS_paymentpanel({
@@ -9,21 +9,19 @@ export default function QRIS_paymentpanel({
     apiBaseUrl = "http://localhost:8000/api",
 }) {
 
-  const [qrisInfo, setQrisInfo] = useState(null);
+  const [qrisInfo, setQrisInfo] = useState(() =>
+    initialPaymentInfo?.qr_string ? initialPaymentInfo : null
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [remainingSec, setRemainingSec] = useState(null);
 
-  useEffect(() => {
-    if(initialPaymentInfo?.qr_string){
-      setQrisInfo(initialPaymentInfo);
-    }
+  const activeQrisInfo =
+    qrisInfo || (initialPaymentInfo?.qr_string ? initialPaymentInfo : null);
+  const expDate = activeQrisInfo?.expiration_date;
 
-    const expDate = qrisInfo?.expiration_date || initialPaymentInfo?.expiration_date;
-    if(!expDate){
-      setRemainingSec(0);
-      return;
-    }
+  useEffect(() => {
+    if (!expDate) return;
 
     const updateTimer = () => {
       const targetTime = new Date(expDate).getTime();
@@ -34,7 +32,7 @@ export default function QRIS_paymentpanel({
     updateTimer();
     const interval = setInterval(updateTimer, 1000);
     return () => clearInterval(interval);
-  }, [initialPaymentInfo, qrisInfo?.expiration_date]);
+  }, [expDate]);
 
   async function handleCreateQris() {
     setError("");
@@ -52,13 +50,17 @@ export default function QRIS_paymentpanel({
       if (!res.ok) {
         throw new Error(data.message || "Gagal membuat QRIS");
       }
-      setQrisInfo(data.payment_info || data);
+      const paymentInfo = data.payment_info || data;
+      setQrisInfo(paymentInfo);
+      onPaymentCreated?.(paymentInfo);
     } catch (err) {
       setError(err.message || "Terjadi kesalahan saat membuat QRIS");
     } finally {
       setLoading(false);
     }
   }
+
+  const effectiveRemainingSec = expDate ? remainingSec : 0;
 
   const formatTime = (sec) => {
     if (sec === null) return "00:00";
@@ -67,11 +69,11 @@ export default function QRIS_paymentpanel({
     return `${minute}:${second}`;
   };
 
-  const amount = Number(qrisInfo?.expected_amount ?? totalAmount ?? 0).toLocaleString("id-ID");
+  const amount = Number(activeQrisInfo?.expected_amount ?? totalAmount ?? 0).toLocaleString("id-ID");
 
   return (
     <div className="mt-4 space-y-3">
-      {!qrisInfo && (
+      {!activeQrisInfo && (
         <div className="flex flex-col gap-4 bg-white p-5 rounded-2xl border border-[#e5c5a3] shadow-sm">
         <button
           type="button"
@@ -90,16 +92,16 @@ export default function QRIS_paymentpanel({
         </div>
       )}
 
-      {qrisInfo && (
+      {activeQrisInfo && (
         <div className="rounded-xl border border-[#b59473] bg-[#faf6f0] p-4 text-sm text-[#3b2f25] space-y-3">
           <div className="flex items-center justify-between">
             <span className="font-semibold">QRIS</span>
             <span className="rounded bg-[#eadfce] px-2.5 py-0.5 text-xs font-medium text-[#4a3222]">
-              Sisa waktu: {formatTime(remainingSec)}
+              Sisa waktu: {formatTime(effectiveRemainingSec)}
             </span>
           </div>
 
-          {remainingSec === 0 ? (
+          {effectiveRemainingSec === 0 ? (
             <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-800 space-y-2">
               <div>Waktu pembayaran QRIS telah habis.</div>
               <button
@@ -112,9 +114,9 @@ export default function QRIS_paymentpanel({
             </div>
           ) : (
             <div className="flex flex-col items-center gap-2 rounded-lg border border-[#dcc8b2] bg-white p-4">
-              {qrisInfo.qr_string ? (
+              {activeQrisInfo.qr_string ? (
                 <div className="rounded-lg border border-[#eadfce] bg-white p-2">
-                  <QRCodeSVG value={qrisInfo.qr_string} size={192} />
+                  <QRCodeSVG value={activeQrisInfo.qr_string} size={192} />
                 </div>
               ) : (
                 <div className="text-xs text-[#6e5d4f]">

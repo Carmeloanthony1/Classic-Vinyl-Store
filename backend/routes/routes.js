@@ -6,7 +6,6 @@ const jwt = require("jsonwebtoken");
 const { verify_token } = require("../middleware/auth");
 const { customAlphabet } = require("nanoid");
 const { createPayment } = require("../helper/paymentgateway");
-const { parse_webhook } = require("../helper/parse_webhook");
 
 const passport = require("passport"); 
 //buat jadi object, soalnya kita akan pakai di banyak fungsi nantinya
@@ -638,7 +637,7 @@ router.post('/refresh-token', async (req, res) => {
         const user = await User.findOne({ refresh_token: refresh_token});
         if(!user) return res.status(403).json({message: "Refresh token tidak valid, silahkan login"});
 
-        jwt.verify(refresh_token, process.env.JWT_REFRESH_SECRET, (err, decoded) => {
+        jwt.verify(refresh_token, process.env.JWT_REFRESH_SECRET, (err) => {
             if (err) return res.status(403).json({ message: "Refresh token kadarluasa" });
 
             const newaccesstoken = jwt.sign(
@@ -677,11 +676,10 @@ router.get("/auth/google/callback", passport.authenticate("google", {session:fal
             await user.save();
 
             res.redirect(`http://localhost:5173/Home?token=${access_token}&refresh=${refresh_token}`);
-        } catch (error) {
+        } catch {
             res.redirect("http://localhost:5173/Login?error=server");
         }
     }
 );
 
-require("../config/passport"); 
 module.exports = router;
