@@ -1,5 +1,6 @@
 import React, {useState, useEffect} from "react";
 import { Link, useNavigate, useLocation} from "react-router-dom";
+import { fetchWithAuth } from "../utils/fetchWithAuth";
 export default function Nav(){
   const [user, setUser] = useState(null);
   const [orderCount, setOrderCount] = useState(0);
@@ -44,6 +45,27 @@ export default function Nav(){
     };
 
     loadUser();
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const fetchOrderCount = async () => {
+      const token = localStorage.getItem("access_token");
+      if (!token) {
+        setOrderCount(0);
+        return;
+      }
+
+      try {
+        const res = await fetchWithAuth("http://localhost:8000/api/orders/unread-count");
+        if (!res.ok) return;
+        const data = await res.json();
+        setOrderCount(Number(data.count) || 0);
+      } catch (err) {
+        console.error("Gagal mengambil jumlah order baru:", err);
+      }
+    };
+
+    fetchOrderCount();
   }, [location.pathname]);
 
   const handle_logout = () => {
