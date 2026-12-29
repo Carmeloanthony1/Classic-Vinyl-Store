@@ -1,13 +1,23 @@
 import { useState } from 'react';
 
 export default function Bca_Paymentpanel({
-    orderId, totalAmount, items = [], customerName = "Customer CVS",
+    orderId,
+    totalAmount,
+    items = [],
+    customerName = "Customer CVS",
+    initialPaymentInfo = null,
+    onPaymentCreated,
     apiBaseUrl = "http://localhost:8000/api"
 }) {
-    const [vaInfo, setVaInfo] = useState(null);
+    const [vaInfo, setVaInfo] = useState(() =>
+        initialPaymentInfo?.account_number ? initialPaymentInfo : null
+    );
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [copied, setCopied] = useState(false);
+
+    const activeVaInfo =
+        vaInfo || (initialPaymentInfo?.account_number ? initialPaymentInfo : null);
 
 
     async function handleCreateBCAVA() {
@@ -33,7 +43,9 @@ export default function Bca_Paymentpanel({
                 throw new Error(data.message || "Gagal membuat virtual account BCA");
             }
             
-            setVaInfo(data.payment_info || data);
+            const paymentInfo = data.payment_info || data;
+            setVaInfo(paymentInfo);
+            onPaymentCreated?.(paymentInfo);
         } catch (err) {
             setError(err.message || "Terjadi kesalahan saat memproses pembayaran");
         } finally {
@@ -42,9 +54,9 @@ export default function Bca_Paymentpanel({
     }
 
     async function handleCopyVA() {
-        if(!vaInfo?.account_number) return;
+        if(!activeVaInfo?.account_number) return;
         try {
-            await navigator.clipboard.writeText(vaInfo.account_number);
+            await navigator.clipboard.writeText(activeVaInfo.account_number);
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
         } catch {
@@ -52,10 +64,10 @@ export default function Bca_Paymentpanel({
         }
     }
 
-    const displayAmount = Number(vaInfo?.expected_amount ?? totalAmount ?? 0).toLocaleString("id-ID");
+    const displayAmount = Number(activeVaInfo?.expected_amount ?? totalAmount ?? 0).toLocaleString("id-ID");
     return (
     <div className="mt-4 space-y-3">
-      {!vaInfo && (
+      {!activeVaInfo && (
       <div className="flex flex-col gap-4 bg-white p-5 rounded-2xl border border-[#e5c5a3] shadow-sm">
         <button
           type="button"
@@ -74,11 +86,11 @@ export default function Bca_Paymentpanel({
         </div>
       )}
 
-      {vaInfo && (
+      {activeVaInfo && (
         <div className="rounded-xl border border-[#b59473] bg-[#faf6f0] p-4 text-sm text-[#3b2f25] space-y-2">
           <div className="flex items-center justify-between">
             <span className="font-semibold">
-              {vaInfo.bank_code || "BCA"} Virtual Account
+              {activeVaInfo.bank_code || "BCA"} Virtual Account
             </span>
             <span
               className="rounded bg-[#eadfce] px-2 py-0.5 text-xs font-medium text-[#4a3222]"
@@ -90,7 +102,7 @@ export default function Bca_Paymentpanel({
             <div>
               <div className="text-[11px] text-[#6e5d4f]">Nomor Virtual Account</div>
                 <div className="font-mono text-base font-bold tracking-wider select-all">
-                  {vaInfo.account_number || "-"}
+                  {activeVaInfo.account_number || "-"}
                 </div>
               </div>
               <button
@@ -103,15 +115,15 @@ export default function Bca_Paymentpanel({
 
             <div className="text-xs space-y-1">
               <div>
-                Atas Nama: <strong>{vaInfo.account_name || customerName}</strong>
+                Atas Nama: <strong>{activeVaInfo.account_name || customerName}</strong>
               </div>
               <div>
                 Total Tagihan: <strong>Rp {displayAmount}</strong>
               </div>
-              {vaInfo.expiration_date && (
+              {activeVaInfo.expiration_date && (
                 <div className="text-[#6e5d4f]">
                   Berlaku sampai:{" "}
-                  {new Date(vaInfo.expiration_date).toLocaleString("id-ID")}
+                  {new Date(activeVaInfo.expiration_date).toLocaleString("id-ID")}
                 </div>
               )}
             </div>

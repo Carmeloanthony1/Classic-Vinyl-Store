@@ -176,7 +176,7 @@ router.delete('/orders/:order_id', verify_token, async (req, res) => {
 
 router.post('/orders', verify_token, async (req, res) => {
     try {
-        const { items, customer_name, payment_method = "BCA" } = req.body;
+        const { items } = req.body;
 
         if (!Array.isArray(items) || items.length === 0){
             return res.status(400).json({message: "Barang tidak boleh kosong"})
@@ -211,18 +211,12 @@ router.post('/orders', verify_token, async (req, res) => {
         const final_price = order_item.reduce((sum, item) => sum + item.total, 0);
         const order_id = `ORD-${generate_id()}`;
 
-        const payment_info = await createPayment(payment_method, {
-            external_id: order_id,
-            name: customer_name || "Customer CVS",
-            expected_amount: final_price
-        });
-
         const new_order = new Order({
             order_id,
             user_id: req.user.id,
             items: order_item,
             total_price: final_price,
-            payment_info
+            payment_info: null
         });
         
         await new_order.save();

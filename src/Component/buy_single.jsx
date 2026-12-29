@@ -10,18 +10,45 @@ const payment_method = [
     { id: "gopay", name: "Gopay", description: "Bayar instan menggunakan gopay", img: "https://images.seeklogo.com/logo-png/36/1/gopay-logo-png_seeklogo-369813.png" }
 ];
 
+function isPageReload() {
+    return (
+        typeof window !== "undefined" &&
+        window.performance?.getEntriesByType?.("navigation")?.[0]?.type === "reload"
+    );
+}
+
+function detectMethodFromPaymentInfo(paymentInfo) {
+    if (!paymentInfo) return null;
+    if (paymentInfo.method === "GOPAY") return "gopay";
+    if (paymentInfo.qr_string) return "qris";
+    if (paymentInfo.account_number) return "bca";
+    return null;
+}
+
 export default function BuySingle(){
     const { id, order_id } = useParams();
     const navigate = useNavigate();
     const location = useLocation(); 
 
-    const [selected_payment, setSelected_payment] = useState("bca"); 
+    const [selected_payment, setSelected_payment] = useState(() => {
+        if (isPageReload() && order_id) {
+            return sessionStorage.getItem(`selected_payment_${order_id}`) || "bca";
+        }
+        return "bca";
+    });
     const [orderData, setOrderData] = useState(null);
     const [product, setProduct] = useState(null);
     const [loading, setLoading] = useState(true);
     const isPaid = orderData?.status?.toLowerCase() === "paid";
     
     const activeOrderId = order_id || orderData?.order_id;
+
+    const handleSelectPayment = (methodId) => {
+        setSelected_payment(methodId);
+        if (activeOrderId) {
+            sessionStorage.setItem(`selected_payment_${activeOrderId}`, methodId);
+        }
+    };
 
 
     useEffect(() => {
@@ -33,6 +60,10 @@ export default function BuySingle(){
                     if(response.ok){
                         const data = await response.json();
                         setOrderData(data);
+                        if (isPageReload() && !sessionStorage.getItem(`selected_payment_${order_id}`)) {
+                            const savedMethod = detectMethodFromPaymentInfo(data.payment_info);
+                            if (savedMethod) setSelected_payment(savedMethod);
+                        }
                     }
                 }
                 if (id) {
@@ -131,7 +162,7 @@ export default function BuySingle(){
                         orderId={activeOrderId}
                         totalAmount={totalprice}
                         initialPaymentInfo={
-                            orderData?.payment_info?.qr_string
+                            orderData?.payment_info?.method === "GOPAY"
                                 ? orderData.payment_info
                                 : null
                         }
@@ -231,7 +262,7 @@ export default function BuySingle(){
                                                 name="payment" 
                                                 value={method.id}
                                                 checked={selected_payment === method.id}
-                                                onChange={(e) => setSelected_payment(e.target.value)}
+                                                onChange={(e) => handleSelectPayment(e.target.value)}
                                                 className="w-5 h-5 accent-[#dfb58d]"
                                             />
                                             
