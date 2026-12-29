@@ -20,6 +20,8 @@ export default function Cart() {
   }, []);
 
   const order = async () => {
+    if (isprocess) return;
+
     const selectedITEM = cart_items
       .filter((item) => item.selected)
       .map((item) => ({
@@ -387,11 +389,11 @@ export default function Cart() {
 
             <button
               type="button"
-              disabled={totalharga === 0}
+              disabled={totalharga === 0 || isprocess}
               onClick={order}
               className="px-7 py-2.5 rounded-full bg-[#dfb58d] text-[#2b1a10] font-cinzel font-bold text-base md:text-lg tracking-wider shadow-md hover:brightness-105 active:scale-[0.98] disabled:opacity-45 disabled:cursor-not-allowed transition cursor-pointer"
             >
-              Checkout
+              {isprocess ? "Memproses..." : "Checkout"}
             </button>
           </div>
         </div>
