@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { fetchWithAuth } from "../utils/fetchWithAuth";
 export default function Cart() {
   const navigate = useNavigate();
   const { id, order_id } = useParams();
@@ -35,10 +36,21 @@ export default function Cart() {
 
     setIsprocess(true);
     try {
-        const response = await fetch("http://localhost:8000/api/orders", {
+        let customerName = "Customer CVS";
+        try {
+          const storedUser = JSON.parse(localStorage.getItem("user") || "null");
+          if (storedUser?.name) customerName = storedUser.name;
+        } catch {
+          // fallback ke default jika data user di localStorage rusak
+        }
+
+        const response = await fetchWithAuth("http://localhost:8000/api/orders", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ items: selectedITEM })
+            body: JSON.stringify({
+              items: selectedITEM,
+              customer_name: customerName,
+            })
         });
 
         const data = await response.json();
@@ -52,7 +64,7 @@ export default function Cart() {
             }
           });
         } else {
-            alert("Gagal membuat pesanan");
+            alert(data.message || "Gagal membuat pesanan");
         }
     } catch (error) {
         console.error(error);

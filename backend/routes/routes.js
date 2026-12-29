@@ -214,7 +214,7 @@ router.post('/orders', verify_token, async (req, res) => {
 
         const payment_info = await createPayment(payment_method, {
             external_id: order_id,
-            name: customer_name,
+            name: customer_name || "Customer CVS",
             expected_amount: final_price
         });
 
