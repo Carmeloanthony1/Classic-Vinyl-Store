@@ -18,7 +18,7 @@ export default function Orders() {
       try {
         // 1. Tandai semua order sudah dilihat (abaikan jika endpoint 404)
         await fetchWithAuth("http://localhost:8000/api/orders/mark-seen", {
-          method: "POST",
+          method: "GET",
         }).catch(() => {});
 
         // 2. Ambil daftar order user (otomatis refresh token jika 401)
