@@ -13,7 +13,6 @@ export default function PaymentPaid({ orderData, onClose }) {
       axios
         .get(`http://localhost:8000/api/orders/${activeOrderId}`)
         .then((res) => {
-          console.log("Data order:", res.data); // cek status asli dari backend
           setOrder(res.data);
         })
         .catch((err) => console.error("Gagal ambil data order:", err));
@@ -27,13 +26,14 @@ export default function PaymentPaid({ orderData, onClose }) {
   const formatRupiah = (num) =>
     "Rp " + Number(num || 0).toLocaleString("id-ID");
 
+  const isMembership = order.items?.some((item) => item.item_type === "membership");
+
   const handleClose = () => {
     if (onClose) return onClose();
     navigate(isMembership ? "/orders" : "/Home", { replace: true });
   };
 
   const isPaid = order.status?.toLowerCase() === "paid";
-  const isMembership = order.items?.some((item) => item.item_type === "membership");
 
   // Jika order BELUM paid, jangan tampilkan halaman Paid!
   if (!isPaid) {

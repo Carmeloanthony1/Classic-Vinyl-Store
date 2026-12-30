@@ -4,7 +4,14 @@ import { fetchWithAuth } from "../utils/fetchWithAuth";
 export default function Nav(){
   const [user, setUser] = useState(() => {
     const stored_user = localStorage.getItem("user");
-    return stored_user ? JSON.parse(stored_user) : null;
+    if (!stored_user) return null;
+
+    try {
+      return JSON.parse(stored_user);
+    } catch {
+      localStorage.removeItem("user");
+      return null;
+    }
   });
   const [orderCount, setOrderCount] = useState(0);
   const location = useLocation();
@@ -15,8 +22,12 @@ export default function Nav(){
     const loadUser = async () => {
       const stored_user = localStorage.getItem("user");
       if (stored_user) {
-        setUser(JSON.parse(stored_user));
-        return;
+        try {
+          setUser(JSON.parse(stored_user));
+          return;
+        } catch {
+          localStorage.removeItem("user");
+        }
       }
 
       const token = localStorage.getItem("access_token");
@@ -85,7 +96,7 @@ export default function Nav(){
     }
   };
 
-  const firstname = user ? user.name.split(" ")[0] : "";
+  const firstname = typeof user?.name === "string" ? user.name.trim().split(/\s+/)[0] : "";
 
   return (
     <nav className="w-full flex justify-between items-center px-4 py-3 bg-[#ffffe6] border-b border-[#CBA052]/20 text-[#F5F1E1] font-cinzel select-none">
@@ -94,8 +105,12 @@ export default function Nav(){
         <span className="text-[#a58141] font-bold">Classic Vinyl Store</span>
       </Link>
       <ol className="flex flex-row items-center space-x-46 text-xl">
-        <li className="text-[#a58141] font-bold cursor-pointer">Product</li>
-        <li className="text-[#a58141] font-bold cursor-pointer">About</li>
+        <li className="text-[#a58141] font-bold cursor-pointer">
+          <Link to="/Home">Product</Link>
+        </li>
+        <li className="text-[#a58141] font-bold cursor-pointer">
+          <Link to="/">About</Link>
+        </li>
         <li className="relative text-[#a58141] font-bold cursor-pointer">
           <Link to="/orders" className="relative inline-flex items-center">
             <span>Order</span>

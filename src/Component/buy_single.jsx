@@ -230,7 +230,7 @@ export default function BuySingle(){
                             <div className="mt-2 pt-2 border-t border-[#e5c5a3] flex flex-col gap-1 text-sm text-gray-700">
                                 {orderData.items.map((item, idx) => (
                                     <div key={item._id || idx} className="flex justify-between">
-                                        <span>{item.product_id?.title || `Item #${idx + 1}`} × {item.quantity}</span>
+                                        <span>{item.product_id?.title || (item.item_type === "membership" || item.product_id === null || item.product_id === undefined ? "Classic Vinyl Club" : `Item #${idx + 1}`)} × {item.quantity}</span>
                                         <span>Rp {Number(item.total || 0).toLocaleString('id-ID')}</span>
                                     </div>
                                 ))}
