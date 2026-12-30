@@ -378,10 +378,10 @@ router.get('/orders/mark-seen', verify_token, async (req, res) => {
     }
 });
 
-router.get('/orders/:order_id/status', async (req, res) => {
+router.get('/orders/:order_id/status', verify_token, async (req, res) => {
     try{
         const order = await Order.findOne(
-            { order_id: req.params.order_id}, 
+            { order_id: req.params.order_id, user_id: req.user.id }, 
             { status: 1, _id: 0}
         );
 
@@ -395,17 +395,17 @@ router.get('/orders/:order_id/status', async (req, res) => {
     }
 })
 
-router.get('/orders/:order_id', async (req, res) => {
+router.get('/orders/:order_id', verify_token, async (req, res) => {
     try{
         const { order_id } = req.params;
 
-        const order = await Order.findOne({ order_id }).populate(
+        const order = await Order.findOne({ order_id, user_id: req.user.id }).populate(
             'items.product_id',
             'title artist cover price'
         );
 
         if(!order){
-            return res.status(404).json({message: "Orderan tidak di temukan"});
+            return res.status(404).json({message: "Order tidak ditemukan"});
         }
 
         res.json(order);
@@ -416,14 +416,24 @@ router.get('/orders/:order_id', async (req, res) => {
     }
 });
 
-router.post('/orders/:order_id/pay-bca', async (req, res) => {
+router.post('/orders/:order_id/pay-bca', verify_token, async (req, res) => {
     try {
         const { order_id } = req.params;
         const { customer_name } = req.body || {};
 
-        const order = await Order.findOne({ order_id });
+        const order = await Order.findOne({ order_id, user_id: req.user.id });
         if(!order){
-            return res.status(404).json({message: "Order tidak di temukan"})
+            return res.status(404).json({message: "Order tidak ditemukan"});
+        }
+
+        if (order.status !== "Pending") {
+            return res.status(400).json({
+                message: order.status === "Paid"
+                    ? "Order sudah dibayar"
+                    : `Order tidak dapat dibayar (status: ${order.status})`,
+                order_id: order.order_id,
+                status: order.status
+            });
         }
 
         if(order.payment_info?.account_number){
@@ -460,18 +470,20 @@ router.post('/orders/:order_id/pay-bca', async (req, res) => {
     }
 });
 
-router.post('/orders/:order_id/pay-qris', async (req, res) => {
+router.post('/orders/:order_id/pay-qris', verify_token, async (req, res) => {
     try {
         const { order_id } = req.params;
 
-        const order = await Order.findOne({ order_id });
+        const order = await Order.findOne({ order_id, user_id: req.user.id });
         if (!order) {
-            return res.status(404).json({ message: "Order tidak di temukan" });
+            return res.status(404).json({ message: "Order tidak ditemukan" });
         }
 
-        if (order.status === "Paid") {
+        if (order.status !== "Pending") {
             return res.status(400).json({
-                message: "Order sudah dibayar",
+                message: order.status === "Paid"
+                    ? "Order sudah dibayar"
+                    : `Order tidak dapat dibayar (status: ${order.status})`,
                 order_id: order.order_id,
                 status: order.status
             });
@@ -519,18 +531,20 @@ router.post('/orders/:order_id/pay-qris', async (req, res) => {
     }
 });
 
-router.post('/orders/:order_id/pay-gopay', async (req, res) => {
+router.post('/orders/:order_id/pay-gopay', verify_token, async (req, res) => {
     try {
         const { order_id } = req.params;
-        const order = await Order.findOne({ order_id });
+        const order = await Order.findOne({ order_id, user_id: req.user.id });
 
         if(!order){
-            return res.status(404).json({ message: "Order tidak di temukan" });
+            return res.status(404).json({ message: "Order tidak ditemukan" });
         }
 
-        if (order.status === "Paid") {
+        if (order.status !== "Pending") {
             return res.status(400).json({
-                message: "Order sudah dibayar",
+                message: order.status === "Paid"
+                    ? "Order sudah dibayar"
+                    : `Order tidak dapat dibayar (status: ${order.status})`,
                 order_id: order.order_id,
                 status: order.status
             });
