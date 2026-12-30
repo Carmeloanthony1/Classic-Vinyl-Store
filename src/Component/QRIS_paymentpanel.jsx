@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { QRCodeSVG } from "qrcode.react";
+import { fetchWithAuth } from "../utils/fetchWithAuth";
 
 export default function QRIS_paymentpanel({
     orderId, 
@@ -38,7 +39,7 @@ export default function QRIS_paymentpanel({
     setError("");
     setLoading(true);
     try {
-      const res = await fetch(`${apiBaseUrl}/orders/${orderId}/pay-qris`, {
+      const res = await fetchWithAuth(`${apiBaseUrl}/orders/${orderId}/pay-qris`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

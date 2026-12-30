@@ -5,6 +5,7 @@ const user_schema = new mongoose.Schema({
     email: String,
     password: String,
     refresh_token: String,
+    member_id: { type: String, default: null, index: true },
     last_seen_orders_at: { type: Date, default: null }
 });
 

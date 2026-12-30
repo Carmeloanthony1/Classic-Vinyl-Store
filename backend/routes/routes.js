@@ -6,10 +6,12 @@ const jwt = require("jsonwebtoken");
 const { verify_token } = require("../middleware/auth");
 const { customAlphabet } = require("nanoid");
 const { createPayment } = require("../helper/paymentgateway");
+const { ensureMemberForUser, updateMembershipFromOrder } = require("../helper/membership");
 
 const passport = require("passport"); 
 //buat jadi object, soalnya kita akan pakai di banyak fungsi nantinya
 const User = require("../models/User");
+const Member = require("../models/Member");
 // 1. Schema & Model
 const products_schema = new mongoose.Schema({
     id: String, 
@@ -85,6 +87,30 @@ router.get('/me', verify_token, async (req, res) => {
         res.json(user);
     } catch (error) {
         res.status(500).json({ message: "Gagal mengambil data user", error: error.message });
+    }
+});
+
+router.get('/member', verify_token, async (req, res) => {
+    try {
+        const member = await Member.findOne({ user_id: req.user.id });
+        if (!member) return res.status(404).json({ message: "Data member tidak ditemukan" });
+        res.json(member);
+    } catch (error) {
+        res.status(500).json({ message: "Gagal mengambil data member", error: error.message });
+    }
+});
+
+router.post('/member/cancel', verify_token, async (req, res) => {
+    try {
+        const member = await Member.findOneAndUpdate(
+            { user_id: req.user.id },
+            { $set: { status: "cancelled", updated_at: new Date() } },
+            { new: true }
+        );
+        if (!member) return res.status(404).json({ message: "Data member tidak ditemukan" });
+        res.json({ message: "Membership dibatalkan", member });
+    } catch (error) {
+        res.status(500).json({ message: "Gagal membatalkan membership", error: error.message });
     }
 });
 
@@ -209,11 +235,13 @@ router.post('/orders', verify_token, async (req, res) => {
                 payment_info: null
             });
             await new_order.save();
+            const member = await ensureMemberForUser(req.user.id);
             return res.status(200).json({
                 message: "Order membership berhasil dibuat",
                 order_id,
                 total_price: total,
-                payment_info: new_order.payment_info
+                payment_info: new_order.payment_info,
+                member_id: member.member_id
             });
         }
 
@@ -311,6 +339,7 @@ router.post('/webhooks/xendit', verifyXenditToken, async (req, res) => {
         }
 
         if (order.status === "Paid") {
+            await updateMembershipFromOrder(order, "active");
             return res.status(200).json({
                 message: "Order sudah Paid sebelumnya",
                 order_id: order.order_id,
@@ -331,9 +360,11 @@ router.post('/webhooks/xendit', verifyXenditToken, async (req, res) => {
 
             order.status = "Paid";
             await order.save();
+            await updateMembershipFromOrder(order, "active");
         } else if (["EXPIRED", "FAILED", "VOIDED"].includes(rawStatus)) {
             order.status = rawStatus === "EXPIRED" ? "Expired" : "Failed";
             await order.save();
+            await updateMembershipFromOrder(order, rawStatus === "EXPIRED" ? "expired" : "cancelled");
         }
 
         return res.status(200).json({

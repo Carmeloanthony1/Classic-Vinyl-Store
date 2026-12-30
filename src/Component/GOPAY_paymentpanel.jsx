@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { fetchWithAuth } from "../utils/fetchWithAuth";
 
 function formatCountdown(time) {
   if (time <= 0) return "00:00";
@@ -49,7 +50,7 @@ export default function GOPAY_paymentpanel({
     setError("");
 
     try {
-      const res = await fetch(`http://localhost:8000/api/orders/${orderId}/pay-gopay`, {
+      const res = await fetchWithAuth(`http://localhost:8000/api/orders/${orderId}/pay-gopay`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

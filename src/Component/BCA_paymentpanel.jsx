@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { fetchWithAuth } from "../utils/fetchWithAuth";
 
 export default function Bca_Paymentpanel({
     orderId,
@@ -26,7 +27,7 @@ export default function Bca_Paymentpanel({
         setLoading(true);
 
         try {
-            const response = await fetch(`${apiBaseUrl}/orders/${orderId}/pay-bca`, {
+            const response = await fetchWithAuth(`${apiBaseUrl}/orders/${orderId}/pay-bca`, {
                 method: "POST",
                 headers: { "Content-Type":"application/json",},
                 body: JSON.stringify({
