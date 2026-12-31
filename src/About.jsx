@@ -182,15 +182,25 @@ const ABOUT_STYLES = `
   }
 `;
 
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
 export default function About() {
   // Part 1 & 2: Intro sequence state
-  const [introStage, setIntroStage] = useState("title"); // "title" | "cewe" | "earphone" | "done"
+  const [introStage, setIntroStage] = useState(() =>
+    prefersReducedMotion() ? "done" : "title"
+  ); // "title" | "part1" | "part2" | "done"
   const [overlayFading, setOverlayFading] = useState(false);
-  const [vinylPlaying, setVinylPlaying] = useState(false);
+  const [part2Visible, setPart2Visible] = useState(false);
+  const [vinylPlaying, setVinylPlaying] = useState(() => prefersReducedMotion());
 
-  const ceweVideoRef = useRef(null);
-  const earphoneVideoRef = useRef(null);
+  const part1VideoRef = useRef(null);
+  const part2VideoRef = useRef(null);
   const introTimersRef = useRef([]);
+  const activeVideoCleanupRef = useRef(null);
+  const introFinishedRef = useRef(false);
+  const skipIntroRef = useRef(() => {});
 
   // Part 3: History slider + typewriter
   const [historyIndex, setHistoryIndex] = useState(0);
@@ -202,78 +212,222 @@ export default function About() {
   // Part 5: CTA feedback
   const [ctaOpen, setCtaOpen] = useState(false);
 
+  // Prevent scrollbars while fullscreen intro is active
   useEffect(() => {
+    if (introStage === "done") return;
+
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+    };
+  }, [introStage]);
+
+  useEffect(() => {
+    if (prefersReducedMotion()) {
+      setVinylPlaying(true);
+      setIntroStage("done");
+      return;
+    }
+
+    let cancelled = false;
+    introFinishedRef.current = false;
+
     const clearIntroTimers = () => {
       while (introTimersRef.current.length) {
         clearTimeout(introTimersRef.current.pop());
       }
     };
 
-    const revealPageOne = () => {
+    const clearActiveVideo = () => {
+      if (activeVideoCleanupRef.current) {
+        activeVideoCleanupRef.current();
+        activeVideoCleanupRef.current = null;
+      }
+    };
+
+    const pauseVideo = (video) => {
+      if (!video) return;
+      try {
+        video.pause();
+      } catch {
+        // Ignore pause errors on uninitialized media elements
+      }
+    };
+
+    const revealPageOne = (fadeMs = 550) => {
+      if (cancelled || introFinishedRef.current) return;
+      introFinishedRef.current = true;
       clearIntroTimers();
+      clearActiveVideo();
       setOverlayFading(true);
       setVinylPlaying(true);
       introTimersRef.current.push(
         setTimeout(() => {
+          if (cancelled) return;
+          pauseVideo(part1VideoRef.current);
+          pauseVideo(part2VideoRef.current);
           setIntroStage("done");
-        }, 450)
+        }, fadeMs)
       );
     };
 
-    const playStageEarphone = () => {
-      clearIntroTimers();
-      setIntroStage("earphone");
+    const playVideoStage = (video, { onComplete, onReady }) => {
+      if (!video) {
+        onComplete();
+        return;
+      }
 
       let finished = false;
-      const onDone = () => {
-        if (finished) return;
-        finished = true;
-        revealPageOne();
+      let readyFired = false;
+      let safetyTimer = null;
+
+      const clearSafety = () => {
+        if (safetyTimer) {
+          clearTimeout(safetyTimer);
+          safetyTimer = null;
+        }
       };
 
-      const video = earphoneVideoRef.current;
-      if (video) {
-        video.onended = onDone;
-        video.currentTime = 0;
-        const playPromise = video.play();
-        if (playPromise && typeof playPromise.catch === "function") {
-          playPromise.catch(() => {
-            introTimersRef.current.push(setTimeout(onDone, 3600));
-          });
+      const scheduleSafety = (ms) => {
+        clearSafety();
+        safetyTimer = setTimeout(finish, ms);
+      };
+
+      const fireReady = () => {
+        if (readyFired || cancelled || !onReady) return;
+        readyFired = true;
+        onReady();
+      };
+
+      const finish = () => {
+        if (finished || cancelled || introFinishedRef.current) return;
+        finished = true;
+        clearActiveVideo();
+        onComplete();
+      };
+
+      const updateSafetyFromDuration = () => {
+        if (Number.isFinite(video.duration) && video.duration > 0) {
+          const remainingMs = Math.max(
+            2000,
+            (video.duration - video.currentTime) * 1000 + 2000
+          );
+          scheduleSafety(remainingMs);
+        }
+      };
+
+      const onEnded = () => finish();
+      const onError = () => finish();
+      const onPlaying = () => {
+        fireReady();
+        updateSafetyFromDuration();
+      };
+      const onCanPlay = () => {
+        if (video.readyState >= 2) fireReady();
+      };
+
+      const lastSource = video.querySelector("source:last-of-type");
+
+      video.addEventListener("ended", onEnded);
+      video.addEventListener("error", onError);
+      video.addEventListener("playing", onPlaying);
+      video.addEventListener("canplay", onCanPlay);
+      video.addEventListener("loadedmetadata", updateSafetyFromDuration);
+      video.addEventListener("timeupdate", updateSafetyFromDuration);
+      if (lastSource) lastSource.addEventListener("error", onError);
+
+      activeVideoCleanupRef.current = () => {
+        clearSafety();
+        video.removeEventListener("ended", onEnded);
+        video.removeEventListener("error", onError);
+        video.removeEventListener("playing", onPlaying);
+        video.removeEventListener("canplay", onCanPlay);
+        video.removeEventListener("loadedmetadata", updateSafetyFromDuration);
+        video.removeEventListener("timeupdate", updateSafetyFromDuration);
+        if (lastSource) lastSource.removeEventListener("error", onError);
+      };
+
+      if (video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
+        finish();
+        return;
+      }
+
+      if (video.readyState >= 1) {
+        try {
+          video.currentTime = 0;
+        } catch {
+          // Ignore seek errors before metadata is ready
         }
       }
-      introTimersRef.current.push(setTimeout(onDone, 4800));
+
+      scheduleSafety(12000);
+
+      if (onReady) {
+        if (video.readyState >= 2) {
+          requestAnimationFrame(fireReady);
+        } else {
+          introTimersRef.current.push(setTimeout(fireReady, 150));
+        }
+      }
+
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          finish();
+        });
+      }
     };
 
-    const playStageCewe = () => {
+    const playStagePart2 = () => {
+      if (cancelled || introFinishedRef.current) return;
       clearIntroTimers();
-      setIntroStage("cewe");
+      setIntroStage("part2");
 
-      let finished = false;
-      const onDone = () => {
-        if (finished) return;
-        finished = true;
-        playStageEarphone();
-      };
-
-      const video = ceweVideoRef.current;
-      if (video) {
-        video.onended = onDone;
-        video.currentTime = 0;
-        const playPromise = video.play();
-        if (playPromise && typeof playPromise.catch === "function") {
-          playPromise.catch(() => {
-            introTimersRef.current.push(setTimeout(onDone, 3600));
-          });
-        }
-      }
-      introTimersRef.current.push(setTimeout(onDone, 4800));
+      playVideoStage(part2VideoRef.current, {
+        onReady: () => {
+          if (!cancelled) setPart2Visible(true);
+        },
+        onComplete: () => revealPageOne(550),
+      });
     };
 
-    introTimersRef.current.push(setTimeout(playStageCewe, 1150));
+    const playStagePart1 = () => {
+      if (cancelled || introFinishedRef.current) return;
+      clearIntroTimers();
+      setIntroStage("part1");
+
+      playVideoStage(part1VideoRef.current, {
+        onComplete: playStagePart2,
+      });
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        revealPageOne(300);
+      }
+    };
+
+    skipIntroRef.current = () => revealPageOne(300);
+    window.addEventListener("keydown", handleKeyDown);
+
+    pauseVideo(part1VideoRef.current);
+    pauseVideo(part2VideoRef.current);
+
+    // Stage 1: run existing title intro zoom animation, then transition into Video Part 1
+    introTimersRef.current.push(setTimeout(playStagePart1, 1150));
 
     return () => {
+      cancelled = true;
+      window.removeEventListener("keydown", handleKeyDown);
       clearIntroTimers();
+      clearActiveVideo();
+      pauseVideo(part1VideoRef.current);
+      pauseVideo(part2VideoRef.current);
     };
   }, []);
 
@@ -325,53 +479,89 @@ export default function About() {
       {/* PART 1: INTRO SEQUENCE OVERLAY */}
       {introStage !== "done" && (
         <div
-          className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-surface overflow-hidden transition-opacity duration-slide-in ease-slide-in ${
-            overlayFading ? "opacity-0 pointer-events-none" : "opacity-100 pointer-events-auto"
+          className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-surface overflow-hidden transition-opacity duration-[550ms] ease-out ${
+            overlayFading
+              ? "opacity-0 pointer-events-none"
+              : "opacity-100 pointer-events-auto"
           }`}
           aria-live="polite"
         >
-          {introStage === "title" && (
+          {/* Video Part 1 (preloaded underneath, stays visible behind Part 2 crossfade) */}
+          <div
+            className={`absolute inset-0 z-10 overflow-hidden bg-surface transition-opacity duration-500 ease-out pointer-events-none ${
+              introStage === "part1" || introStage === "part2"
+                ? "opacity-100"
+                : "opacity-0"
+            }`}
+          >
+            <video
+              ref={part1VideoRef}
+              muted
+              playsInline
+              preload="auto"
+              className="w-full h-full object-cover"
+            >
+              <source src="/video/part1.webm" type="video/webm" />
+              <source src="/video/part1.mp4" type="video/mp4" />
+            </video>
+          </div>
+
+          {/* Video Part 2 (preloaded on top of Part 1, crossfades in smoothly when ready) */}
+          <div
+            className={`absolute inset-0 z-20 overflow-hidden transition-opacity duration-500 ease-out pointer-events-none ${
+              introStage === "part2" && part2Visible
+                ? "opacity-100"
+                : "opacity-0"
+            }`}
+          >
+            <video
+              ref={part2VideoRef}
+              muted
+              playsInline
+              preload="auto"
+              className="w-full h-full object-cover"
+            >
+              <source src="/video/part2.webm" type="video/webm" />
+              <source src="/video/part2.mp4" type="video/mp4" />
+            </video>
+          </div>
+
+          {/* Stage 1: Existing title zoom intro */}
+          <div
+            className={`absolute inset-0 z-30 flex items-center justify-center bg-surface transition-opacity duration-500 ease-out pointer-events-none ${
+              introStage === "title" ? "opacity-100" : "opacity-0"
+            }`}
+          >
             <div className="animate-intro-zoom text-center px-gutter-lg will-change-transform">
               <h1 className="font-display text-display-xl-mobile md:text-display-xl text-on-surface lowercase tracking-tight whitespace-nowrap">
                 classic vinyl store
               </h1>
             </div>
-          )}
-
-          <div
-            className={`${
-              introStage === "cewe" ? "flex" : "hidden"
-            } absolute inset-0 items-center justify-center bg-surface pointer-events-none`}
-          >
-            <video
-              ref={ceweVideoRef}
-              src="/uploads/classic-vinyl-store-370cbd.mp4"
-              muted
-              playsInline
-              preload="auto"
-              className="w-full h-full object-cover"
-            />
           </div>
 
-          <div
-            className={`${
-              introStage === "earphone" ? "flex" : "hidden"
-            } absolute inset-0 items-center justify-center bg-surface pointer-events-none`}
+          {/* Skip Intro button — editorial Classic Vinyl Store styling */}
+          <button
+            type="button"
+            onClick={() => skipIntroRef.current()}
+            aria-label="Skip intro"
+            className="fixed bottom-5 right-5 sm:bottom-8 sm:right-8 z-40 inline-flex items-center gap-2 rounded-full border border-[#c89d54]/80 bg-[#fffdf9]/90 px-4 py-2 font-cinzel text-[11px] font-semibold uppercase tracking-[0.18em] text-[#2b1a10] shadow-sm backdrop-blur-sm transition-colors duration-200 hover:border-[#9e742d] hover:bg-[#f9ebd2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c89d54]"
           >
-            <video
-              ref={earphoneVideoRef}
-              src="/uploads/classic-vinyl-store-1-9ad2c5.mp4"
-              muted
-              playsInline
-              preload="auto"
-              className="w-full h-full object-contain"
-            />
-          </div>
+            <span>Skip Intro</span>
+            <span aria-hidden="true" className="text-[#9e742d] leading-none">
+              &rarr;
+            </span>
+          </button>
         </div>
       )}
 
       {/* MAIN PAGE SHELL */}
-      <div className="min-h-screen flex flex-col bg-surface text-on-surface">
+      <div
+        className={`min-h-screen flex flex-col bg-surface text-on-surface transition-all duration-700 ease-out ${
+          introStage !== "done" && !overlayFading
+            ? "opacity-0 translate-y-2"
+            : "opacity-100 translate-y-0"
+        }`}
+      >
         <main className="flex-1">
           {/* PART 2: ABOUT US HERO + EARPHONE DROPPING ONTO SPINNING VINYL */}
           <section
