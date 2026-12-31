@@ -1,0 +1,13 @@
+{
+    "mcpServers" : {
+        "CVS-mongodb-MCP" : {
+            "command" :  "/home/retry30/Desktop/Project/Classic-Vinyl-Store/vinyl-mcp-py/.venv/bin/python",
+            "args" : [
+                "/home/retry30/Desktop/Project/Classic-Vinyl-Store/vinyl-mcp-py/server.py"
+            ]
+        },
+        "stitch" : {
+            "command: "npx""
+        }
+    }
+}
