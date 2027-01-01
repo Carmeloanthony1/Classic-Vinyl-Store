@@ -151,22 +151,26 @@ const ABOUT_STYLES = `
   }
 
   @keyframes marqueeLTR {
-    0% { transform: translateX(-50%); }
-    100% { transform: translateX(0%); }
+    0% { transform: translate3d(-50%, 0, 0); }
+    100% { transform: translate3d(0%, 0, 0); }
   }
   @keyframes marqueeRTL {
-    0% { transform: translateX(0%); }
-    100% { transform: translateX(-50%); }
+    0% { transform: translate3d(0%, 0, 0); }
+    100% { transform: translate3d(-50%, 0, 0); }
   }
   .animate-marquee-ltr {
     display: flex;
     width: max-content;
-    animation: marqueeLTR 22s linear infinite;
+    will-change: transform;
+    animation: marqueeLTR 28s linear infinite;
+    animation-play-state: running;
   }
   .animate-marquee-rtl {
     display: flex;
     width: max-content;
-    animation: marqueeRTL 22s linear infinite;
+    will-change: transform;
+    animation: marqueeRTL 28s linear infinite;
+    animation-play-state: running;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -479,7 +483,7 @@ export default function About() {
       {/* PART 1: INTRO SEQUENCE OVERLAY */}
       {introStage !== "done" && (
         <div
-          className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-surface overflow-hidden transition-opacity duration-[550ms] ease-out ${
+          className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-surface overflow-hidden transition-opacity duration-[550ms] ease-out ${
             overlayFading
               ? "opacity-0 pointer-events-none"
               : "opacity-100 pointer-events-auto"
@@ -1060,85 +1064,76 @@ export default function About() {
             <div className="flex flex-col gap-gutter-md select-none" aria-hidden="true">
               {/* Row 1: Left to Right — CLASSIC */}
               <div className="overflow-hidden whitespace-nowrap">
-                <div className="animate-marquee-ltr flex items-center gap-gutter-xl">
-                  <span className="font-display text-display-xl-mobile md:text-display-xl text-on-surface uppercase tracking-tight">
-                    CLASSIC —{" "}
-                    <span className="font-title italic text-primary-deep">
-                      CLASSIC
-                    </span>{" "}
-                    — CLASSIC —{" "}
-                    <span className="font-title italic text-primary-deep">
-                      CLASSIC
-                    </span>{" "}
-                    —{" "}
-                  </span>
-                  <span className="font-display text-display-xl-mobile md:text-display-xl text-on-surface uppercase tracking-tight">
-                    CLASSIC —{" "}
-                    <span className="font-title italic text-primary-deep">
-                      CLASSIC
-                    </span>{" "}
-                    — CLASSIC —{" "}
-                    <span className="font-title italic text-primary-deep">
-                      CLASSIC
-                    </span>{" "}
-                    —{" "}
-                  </span>
+                <div className="animate-marquee-ltr flex w-max">
+                  {[0, 1].map((dup) => (
+                    <div
+                      key={`classic-${dup}`}
+                      className="flex shrink-0 items-center"
+                    >
+                      {[0, 1, 2, 3].map((i) => (
+                        <span
+                          key={i}
+                          className="shrink-0 pr-8 font-display text-display-xl-mobile md:text-display-xl text-on-surface uppercase tracking-tight"
+                        >
+                          CLASSIC —{" "}
+                          <span className="font-title italic text-primary-deep">
+                            CLASSIC
+                          </span>{" "}
+                          —
+                        </span>
+                      ))}
+                    </div>
+                  ))}
                 </div>
               </div>
 
               {/* Row 2: Right to Left — VINYL */}
               <div className="overflow-hidden whitespace-nowrap">
-                <div className="animate-marquee-rtl flex items-center gap-gutter-xl">
-                  <span className="font-title italic text-display-serif-mobile md:text-display-serif text-primary-deep uppercase tracking-tight">
-                    VINYL —{" "}
-                    <span className="font-display not-italic text-on-surface">
-                      VINYL
-                    </span>{" "}
-                    — VINYL —{" "}
-                    <span className="font-display not-italic text-on-surface">
-                      VINYL
-                    </span>{" "}
-                    —{" "}
-                  </span>
-                  <span className="font-title italic text-display-serif-mobile md:text-display-serif text-primary-deep uppercase tracking-tight">
-                    VINYL —{" "}
-                    <span className="font-display not-italic text-on-surface">
-                      VINYL
-                    </span>{" "}
-                    — VINYL —{" "}
-                    <span className="font-display not-italic text-on-surface">
-                      VINYL
-                    </span>{" "}
-                    —{" "}
-                  </span>
+                <div className="animate-marquee-rtl flex w-max">
+                  {[0, 1].map((dup) => (
+                    <div
+                      key={`vinyl-${dup}`}
+                      className="flex shrink-0 items-center"
+                    >
+                      {[0, 1, 2, 3].map((i) => (
+                        <span
+                          key={i}
+                          className="shrink-0 pr-8 font-title italic text-display-serif-mobile md:text-display-serif text-primary-deep uppercase tracking-tight"
+                        >
+                          VINYL —{" "}
+                          <span className="font-display not-italic text-on-surface">
+                            VINYL
+                          </span>{" "}
+                          —
+                        </span>
+                      ))}
+                    </div>
+                  ))}
                 </div>
               </div>
 
               {/* Row 3: Left to Right — STORE */}
               <div className="overflow-hidden whitespace-nowrap">
-                <div className="animate-marquee-ltr flex items-center gap-gutter-xl">
-                  <span className="font-display text-display-xl-mobile md:text-display-xl text-on-surface uppercase tracking-tight">
-                    STORE —{" "}
-                    <span className="font-title italic text-primary-deep">
-                      STORE
-                    </span>{" "}
-                    — STORE —{" "}
-                    <span className="font-title italic text-primary-deep">
-                      STORE
-                    </span>{" "}
-                    —{" "}
-                  </span>
-                  <span className="font-display text-display-xl-mobile md:text-display-xl text-on-surface uppercase tracking-tight">
-                    STORE —{" "}
-                    <span className="font-title italic text-primary-deep">
-                      STORE
-                    </span>{" "}
-                    — STORE —{" "}
-                    <span className="font-title italic text-primary-deep">
-                      STORE
-                    </span>{" "}
-                    —{" "}
-                  </span>
+                <div className="animate-marquee-ltr flex w-max">
+                  {[0, 1].map((dup) => (
+                    <div
+                      key={`store-${dup}`}
+                      className="flex shrink-0 items-center"
+                    >
+                      {[0, 1, 2, 3].map((i) => (
+                        <span
+                          key={i}
+                          className="shrink-0 pr-8 font-display text-display-xl-mobile md:text-display-xl text-on-surface uppercase tracking-tight"
+                        >
+                          STORE —{" "}
+                          <span className="font-title italic text-primary-deep">
+                            STORE
+                          </span>{" "}
+                          —
+                        </span>
+                      ))}
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
