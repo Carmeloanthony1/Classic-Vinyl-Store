@@ -1,0 +1,6 @@
+dist
+node_modules
+backend/node_modules
+vinyl-mcp-py
+package-lock.json
+backend/package-lock.json

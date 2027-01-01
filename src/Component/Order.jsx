@@ -1,27 +1,27 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { fetchWithAuth } from "../utils/fetchWithAuth";
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { fetchWithAuth } from '../utils/fetchWithAuth';
 
 export default function Orders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(() =>
-    Boolean(localStorage.getItem("access_token"))
+    Boolean(localStorage.getItem('access_token'))
   );
   const [deletingId, setDeletingId] = useState(null);
 
   useEffect(() => {
-    const token = localStorage.getItem("access_token");
+    const token = localStorage.getItem('access_token');
     if (!token) return;
 
     const fetchAndMarkSeen = async () => {
       try {
         // 1. Tandai semua order sudah dilihat (abaikan jika endpoint 404)
-        await fetchWithAuth("http://localhost:8000/api/orders/mark-seen", {
-          method: "GET",
+        await fetchWithAuth('http://localhost:8000/api/orders/mark-seen', {
+          method: 'GET',
         }).catch(() => {});
 
         // 2. Ambil daftar order user (otomatis refresh token jika 401)
-        const res = await fetchWithAuth("http://localhost:8000/api/orders");
+        const res = await fetchWithAuth('http://localhost:8000/api/orders');
         const data = await res.json();
 
         if (res.ok) {
@@ -31,7 +31,7 @@ export default function Orders() {
           setOrders(orderList);
         }
       } catch (err) {
-        console.error("Gagal memuat order:", err);
+        console.error('Gagal memuat order:', err);
       } finally {
         setLoading(false);
       }
@@ -48,38 +48,38 @@ export default function Orders() {
       const res = await fetchWithAuth(
         `http://localhost:8000/api/orders/${orderId}`,
         {
-          method: "DELETE",
+          method: 'DELETE',
         }
       );
       if (res.ok) {
         setOrders((prev) => prev.filter((o) => o.order_id !== orderId));
       } else {
-        alert("Gagal menghapus order");
+        alert('Gagal menghapus order');
       }
     } catch (err) {
       console.error(err);
-      alert("Terjadi kesalahan server");
+      alert('Terjadi kesalahan server');
     } finally {
       setDeletingId(null);
     }
   };
 
   const formatDate = (dateStr) => {
-    if (!dateStr) return "-";
-    return new Date(dateStr).toLocaleDateString("en-US", {
-      month: "long",
-      day: "numeric",
-      year: "numeric",
+    if (!dateStr) return '-';
+    return new Date(dateStr).toLocaleDateString('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
     });
   };
 
   const formatRupiah = (num) => {
-    return "Rp " + Number(num || 0).toLocaleString("id-ID");
+    return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
   };
 
   const getStatusBadge = (status) => {
-    const s = String(status || "Pending").toLowerCase();
-    if (s === "paid") {
+    const s = String(status || 'Pending').toLowerCase();
+    if (s === 'paid') {
       return (
         <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">
           <span className="h-2 w-2 rounded-full bg-emerald-500" />
@@ -87,7 +87,7 @@ export default function Orders() {
         </span>
       );
     }
-    if (s === "expired" || s === "failed") {
+    if (s === 'expired' || s === 'failed') {
       return (
         <span className="inline-flex items-center gap-1.5 rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
           <span className="h-2 w-2 rounded-full bg-red-500" />
@@ -140,9 +140,7 @@ export default function Orders() {
         {/* Header */}
         <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-[#5c3a21]">
-              My Orders
-            </h1>
+            <h1 className="text-3xl font-bold text-[#5c3a21]">My Orders</h1>
             <p className="mt-1 text-sm text-[#8a6d3b]">
               Manage your order history and keep track of your vinyl purchases.
             </p>
@@ -214,7 +212,7 @@ export default function Orders() {
                   {dateOrders.map((order) => {
                     const firstItem = order.items?.[0];
                     const product = firstItem?.product_id;
-                    const isMembership = firstItem?.item_type === "membership";
+                    const isMembership = firstItem?.item_type === 'membership';
                     const extraCount = (order.items?.length || 0) - 1;
 
                     return (
@@ -224,17 +222,23 @@ export default function Orders() {
                       >
                         <div className="flex items-center gap-4 min-w-0">
                           {isMembership ? (
-                            <div className="h-16 w-16 rounded-lg border border-[#c89d54] bg-[#f9ebd2] flex items-center justify-center text-center text-[10px] font-cinzel font-bold text-[#2b1a10] flex-shrink-0">CVC<br />PASS</div>
+                            <div className="h-16 w-16 rounded-lg border border-[#c89d54] bg-[#f9ebd2] flex items-center justify-center text-center text-[10px] font-cinzel font-bold text-[#2b1a10] flex-shrink-0">
+                              CVC
+                              <br />
+                              PASS
+                            </div>
                           ) : (
                             <img
-                              src={product?.cover || "/Vinylgacor.png"}
-                              alt={product?.title || "Vinyl"}
+                              src={product?.cover || '/Vinylgacor.png'}
+                              alt={product?.title || 'Vinyl'}
                               className="h-16 w-16 rounded-lg object-cover border border-[#a58141]/20 flex-shrink-0"
                             />
                           )}
                           <div className="min-w-0">
                             <h3 className="truncate text-base font-bold text-[#5c3a21]">
-                              {isMembership ? (firstItem.title || "Classic Vinyl Club") : product?.title || "Vinyl Product"}
+                              {isMembership
+                                ? firstItem.title || 'Classic Vinyl Club'
+                                : product?.title || 'Vinyl Product'}
                               {extraCount > 0 && (
                                 <span className="ml-2 text-xs font-normal text-[#8a6d3b]">
                                   +{extraCount} item lainnya
@@ -242,8 +246,11 @@ export default function Orders() {
                               )}
                             </h3>
                             <p className="text-xs text-[#8a6d3b] mt-0.5">
-                              {isMembership ? (firstItem.subtitle || "Official Pass • 12 Months") : product?.artist || "Classic Vinyl Store"} • Qty:{" "}
-                              {firstItem?.quantity || 1} •{" "}
+                              {isMembership
+                                ? firstItem.subtitle ||
+                                  'Official Pass • 12 Months'
+                                : product?.artist || 'Classic Vinyl Store'}{' '}
+                              • Qty: {firstItem?.quantity || 1} •{' '}
                               <span className="font-semibold text-[#5c3a21]">
                                 {formatRupiah(order.total_price)}
                               </span>
@@ -253,14 +260,15 @@ export default function Orders() {
                               <span className="rounded-md bg-[#a58141]/10 px-2 py-0.5 text-[11px] font-semibold text-[#5c3a21]">
                                 #{order.order_id}
                               </span>
-                              {order.status === "Pending" && (isMembership || product?._id) && (
-                                <Link
-                                  to={`/Payment/${isMembership ? "membership" : product._id}/${order.order_id}`}
-                                  className="text-xs font-semibold text-[#a58141] hover:underline"
-                                >
-                                  Bayar Sekarang →
-                                </Link>
-                              )}
+                              {order.status === 'Pending' &&
+                                (isMembership || product?._id) && (
+                                  <Link
+                                    to={`/Payment/${isMembership ? 'membership' : product._id}/${order.order_id}`}
+                                    className="text-xs font-semibold text-[#a58141] hover:underline"
+                                  >
+                                    Bayar Sekarang →
+                                  </Link>
+                                )}
                             </div>
                           </div>
                         </div>

@@ -1,57 +1,57 @@
-import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const HISTORY_DATA = [
   {
-    era: "1998 • ORIGIN STORY",
-    title: "Two Wooden Crates & A Corner Turntable",
-    text: "It began in a sunlit corner room with two wooden crates of rare jazz and soul LPs, a vintage belt-drive turntable, and neighbors stopping by just to listen.",
-    footnote: "ARCHIVE NOTE: 180G FIRST PRESSINGS",
-    image: "/images/history_1998.jpg",
-    alt: "Wooden crates of vintage vinyl records from 1998",
-    slideTitle: "1998 — The First Crate",
-    chapter: "CHAPTER 01",
-    tabLabel: "1998",
+    era: '1998 • ORIGIN STORY',
+    title: 'Two Wooden Crates & A Corner Turntable',
+    text: 'It began in a sunlit corner room with two wooden crates of rare jazz and soul LPs, a vintage belt-drive turntable, and neighbors stopping by just to listen.',
+    footnote: 'ARCHIVE NOTE: 180G FIRST PRESSINGS',
+    image: '/images/history_1998.jpg',
+    alt: 'Wooden crates of vintage vinyl records from 1998',
+    slideTitle: '1998 — The First Crate',
+    chapter: 'CHAPTER 01',
+    tabLabel: '1998',
   },
   {
-    era: "2016 • RESTORATION LAB",
-    title: "Ultrasonic Care & Precision Calibration",
-    text: "In 2016, we built our dedicated analog restoration bench, pairing ultrasonic groove cleaning with archival inner sleeves so decades-old pressings sing like day one.",
-    footnote: "ARCHIVE NOTE: ULTRASONIC VINYL CARE",
-    image: "/images/history_2008.jpg",
-    alt: "Walnut and brass turntable needle on vinyl record",
-    slideTitle: "2016 — Analog Restoration",
-    chapter: "CHAPTER 02",
-    tabLabel: "2016",
+    era: '2016 • RESTORATION LAB',
+    title: 'Ultrasonic Care & Precision Calibration',
+    text: 'In 2016, we built our dedicated analog restoration bench, pairing ultrasonic groove cleaning with archival inner sleeves so decades-old pressings sing like day one.',
+    footnote: 'ARCHIVE NOTE: ULTRASONIC VINYL CARE',
+    image: '/images/history_2008.jpg',
+    alt: 'Walnut and brass turntable needle on vinyl record',
+    slideTitle: '2016 — Analog Restoration',
+    chapter: 'CHAPTER 02',
+    tabLabel: '2016',
   },
   {
-    era: "2024 • ONLINE LAUNCH",
-    title: "Bringing Classic Vinyl to the Web",
-    text: "In 2024, we launched the official Classic Vinyl Store website—making our curated catalog, pressing notes, and listening picks accessible to collectors everywhere online.",
-    footnote: "ARCHIVE NOTE: OFFICIAL WEB STORE",
-    image: "/images/history_2018.jpg",
-    alt: "Classic Vinyl Store sunlit listening room and digital storefront",
-    slideTitle: "2024 — Digital Storefront",
-    chapter: "CHAPTER 03",
-    tabLabel: "2024",
+    era: '2024 • ONLINE LAUNCH',
+    title: 'Bringing Classic Vinyl to the Web',
+    text: 'In 2024, we launched the official Classic Vinyl Store website—making our curated catalog, pressing notes, and listening picks accessible to collectors everywhere online.',
+    footnote: 'ARCHIVE NOTE: OFFICIAL WEB STORE',
+    image: '/images/history_2018.jpg',
+    alt: 'Classic Vinyl Store sunlit listening room and digital storefront',
+    slideTitle: '2024 — Digital Storefront',
+    chapter: 'CHAPTER 03',
+    tabLabel: '2024',
   },
 ];
 
 const FOUNDER_SLIDES = [
   {
-    image: "/images/founder_1.jpg",
-    alt: "Julian Mercer in the Classic Vinyl Store studio",
-    caption: "01 / STUDIO PORTRAIT",
+    image: '/images/founder_1.jpg',
+    alt: 'Julian Mercer in the Classic Vinyl Store studio',
+    caption: '01 / STUDIO PORTRAIT',
   },
   {
-    image: "/images/founder_2.jpg",
-    alt: "Julian Mercer inspecting a vintage vinyl record",
-    caption: "02 / INSPECTING PRESSINGS",
+    image: '/images/founder_2.jpg',
+    alt: 'Julian Mercer inspecting a vintage vinyl record',
+    caption: '02 / INSPECTING PRESSINGS',
   },
   {
-    image: "/images/founder_3.jpg",
-    alt: "Julian Mercer behind the walnut turntable counter",
-    caption: "03 / AT THE TURNTABLE",
+    image: '/images/founder_3.jpg',
+    alt: 'Julian Mercer behind the walnut turntable counter',
+    caption: '03 / AT THE TURNTABLE',
   },
 ];
 
@@ -188,17 +188,19 @@ const ABOUT_STYLES = `
 `;
 
 const prefersReducedMotion = () =>
-  typeof window !== "undefined" &&
-  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  typeof window !== 'undefined' &&
+  window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 export default function About() {
   // Part 1 & 2: Intro sequence state
   const [introStage, setIntroStage] = useState(() =>
-    prefersReducedMotion() ? "done" : "title"
+    prefersReducedMotion() ? 'done' : 'title'
   ); // "title" | "part1" | "part2" | "done"
   const [overlayFading, setOverlayFading] = useState(false);
   const [part2Visible, setPart2Visible] = useState(false);
-  const [vinylPlaying, setVinylPlaying] = useState(() => prefersReducedMotion());
+  const [vinylPlaying, setVinylPlaying] = useState(() =>
+    prefersReducedMotion()
+  );
 
   const part1VideoRef = useRef(null);
   const part2VideoRef = useRef(null);
@@ -219,12 +221,12 @@ export default function About() {
 
   // Prevent scrollbars while fullscreen intro is active
   useEffect(() => {
-    if (introStage === "done") return;
+    if (introStage === 'done') return;
 
     const prevBodyOverflow = document.body.style.overflow;
     const prevHtmlOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = "hidden";
-    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
 
     return () => {
       document.body.style.overflow = prevBodyOverflow;
@@ -274,7 +276,7 @@ export default function About() {
           if (cancelled) return;
           pauseVideo(part1VideoRef.current);
           pauseVideo(part2VideoRef.current);
-          setIntroStage("done");
+          setIntroStage('done');
         }, fadeMs)
       );
     };
@@ -334,25 +336,25 @@ export default function About() {
         if (video.readyState >= 2) fireReady();
       };
 
-      const lastSource = video.querySelector("source:last-of-type");
+      const lastSource = video.querySelector('source:last-of-type');
 
-      video.addEventListener("ended", onEnded);
-      video.addEventListener("error", onError);
-      video.addEventListener("playing", onPlaying);
-      video.addEventListener("canplay", onCanPlay);
-      video.addEventListener("loadedmetadata", updateSafetyFromDuration);
-      video.addEventListener("timeupdate", updateSafetyFromDuration);
-      if (lastSource) lastSource.addEventListener("error", onError);
+      video.addEventListener('ended', onEnded);
+      video.addEventListener('error', onError);
+      video.addEventListener('playing', onPlaying);
+      video.addEventListener('canplay', onCanPlay);
+      video.addEventListener('loadedmetadata', updateSafetyFromDuration);
+      video.addEventListener('timeupdate', updateSafetyFromDuration);
+      if (lastSource) lastSource.addEventListener('error', onError);
 
       activeVideoCleanupRef.current = () => {
         clearSafety();
-        video.removeEventListener("ended", onEnded);
-        video.removeEventListener("error", onError);
-        video.removeEventListener("playing", onPlaying);
-        video.removeEventListener("canplay", onCanPlay);
-        video.removeEventListener("loadedmetadata", updateSafetyFromDuration);
-        video.removeEventListener("timeupdate", updateSafetyFromDuration);
-        if (lastSource) lastSource.removeEventListener("error", onError);
+        video.removeEventListener('ended', onEnded);
+        video.removeEventListener('error', onError);
+        video.removeEventListener('playing', onPlaying);
+        video.removeEventListener('canplay', onCanPlay);
+        video.removeEventListener('loadedmetadata', updateSafetyFromDuration);
+        video.removeEventListener('timeupdate', updateSafetyFromDuration);
+        if (lastSource) lastSource.removeEventListener('error', onError);
       };
 
       if (video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
@@ -379,7 +381,7 @@ export default function About() {
       }
 
       const playPromise = video.play();
-      if (playPromise && typeof playPromise.catch === "function") {
+      if (playPromise && typeof playPromise.catch === 'function') {
         playPromise.catch(() => {
           finish();
         });
@@ -389,7 +391,7 @@ export default function About() {
     const playStagePart2 = () => {
       if (cancelled || introFinishedRef.current) return;
       clearIntroTimers();
-      setIntroStage("part2");
+      setIntroStage('part2');
 
       playVideoStage(part2VideoRef.current, {
         onReady: () => {
@@ -402,7 +404,7 @@ export default function About() {
     const playStagePart1 = () => {
       if (cancelled || introFinishedRef.current) return;
       clearIntroTimers();
-      setIntroStage("part1");
+      setIntroStage('part1');
 
       playVideoStage(part1VideoRef.current, {
         onComplete: playStagePart2,
@@ -410,13 +412,13 @@ export default function About() {
     };
 
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
+      if (event.key === 'Escape') {
         revealPageOne(300);
       }
     };
 
     skipIntroRef.current = () => revealPageOne(300);
-    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown);
 
     pauseVideo(part1VideoRef.current);
     pauseVideo(part2VideoRef.current);
@@ -426,7 +428,7 @@ export default function About() {
 
     return () => {
       cancelled = true;
-      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener('keydown', handleKeyDown);
       clearIntroTimers();
       clearActiveVideo();
       pauseVideo(part1VideoRef.current);
@@ -472,7 +474,7 @@ export default function About() {
   const currentHistory = HISTORY_DATA[historyIndex];
   const typedText =
     currentHistory.text.length === 0 || typedState.index !== historyIndex
-      ? ""
+      ? ''
       : currentHistory.text.slice(0, typedState.count);
 
   return (
@@ -480,21 +482,21 @@ export default function About() {
       <style>{ABOUT_STYLES}</style>
 
       {/* PART 1: INTRO SEQUENCE OVERLAY */}
-      {introStage !== "done" && (
+      {introStage !== 'done' && (
         <div
           className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-surface overflow-hidden transition-opacity duration-[550ms] ease-out ${
             overlayFading
-              ? "opacity-0 pointer-events-none"
-              : "opacity-100 pointer-events-auto"
+              ? 'opacity-0 pointer-events-none'
+              : 'opacity-100 pointer-events-auto'
           }`}
           aria-live="polite"
         >
           {/* Video Part 1 (preloaded underneath, stays visible behind Part 2 crossfade) */}
           <div
             className={`absolute inset-0 z-10 overflow-hidden bg-surface transition-opacity duration-500 ease-out pointer-events-none ${
-              introStage === "part1" || introStage === "part2"
-                ? "opacity-100"
-                : "opacity-0"
+              introStage === 'part1' || introStage === 'part2'
+                ? 'opacity-100'
+                : 'opacity-0'
             }`}
           >
             <video
@@ -512,9 +514,9 @@ export default function About() {
           {/* Video Part 2 (preloaded on top of Part 1, crossfades in smoothly when ready) */}
           <div
             className={`absolute inset-0 z-20 overflow-hidden transition-opacity duration-500 ease-out pointer-events-none ${
-              introStage === "part2" && part2Visible
-                ? "opacity-100"
-                : "opacity-0"
+              introStage === 'part2' && part2Visible
+                ? 'opacity-100'
+                : 'opacity-0'
             }`}
           >
             <video
@@ -532,7 +534,7 @@ export default function About() {
           {/* Stage 1: Existing title zoom intro */}
           <div
             className={`absolute inset-0 z-30 flex items-center justify-center bg-surface transition-opacity duration-500 ease-out pointer-events-none ${
-              introStage === "title" ? "opacity-100" : "opacity-0"
+              introStage === 'title' ? 'opacity-100' : 'opacity-0'
             }`}
           >
             <div className="animate-intro-zoom text-center px-gutter-lg will-change-transform">
@@ -560,9 +562,9 @@ export default function About() {
       {/* MAIN PAGE SHELL */}
       <div
         className={`min-h-screen flex flex-col bg-surface text-on-surface transition-all duration-700 ease-out ${
-          introStage !== "done" && !overlayFading
-            ? "opacity-0 translate-y-2"
-            : "opacity-100 translate-y-0"
+          introStage !== 'done' && !overlayFading
+            ? 'opacity-0 translate-y-2'
+            : 'opacity-100 translate-y-0'
         }`}
       >
         <main className="flex-1">
@@ -581,7 +583,7 @@ export default function About() {
                 </div>
 
                 <h2 className="font-display text-display-xl-mobile md:text-display-xl text-on-surface tracking-tight text-balance uppercase">
-                  ABOUT{" "}
+                  ABOUT{' '}
                   <span className="font-title italic font-normal text-primary-deep">
                     US
                   </span>
@@ -589,8 +591,8 @@ export default function About() {
 
                 <div className="border-l-2 border-primary pl-gutter-lg py-gutter-xs">
                   <p className="font-title italic text-title-lg text-on-surface text-pretty">
-                    “Where every groove holds a memory — curated analog pressings
-                    for unhurried listening.”
+                    “Where every groove holds a memory — curated analog
+                    pressings for unhurried listening.”
                   </p>
                 </div>
 
@@ -623,7 +625,7 @@ export default function About() {
                   {/* Single White Earbud resting on the table */}
                   <div
                     className={`earphone-arm ${
-                      vinylPlaying ? "earphone-dropped" : "earphone-lifted"
+                      vinylPlaying ? 'earphone-dropped' : 'earphone-lifted'
                     } absolute left-2 sm:left-4 md:left-6 top-3 sm:top-5 z-30 w-16 h-24 sm:w-20 sm:h-28 flex items-center justify-center pointer-events-none`}
                     aria-hidden="true"
                   >
@@ -681,7 +683,7 @@ export default function About() {
                       {/* Centered Spinning Vinyl Disc */}
                       <div
                         className={`vinyl-spinning ${
-                          vinylPlaying ? "" : "vinyl-paused"
+                          vinylPlaying ? '' : 'vinyl-paused'
                         } w-[276px] h-[276px] sm:w-[336px] sm:h-[336px] md:w-[382px] md:h-[382px] rounded-full flex items-center justify-center relative shrink-0 overflow-hidden drop-shadow-sm`}
                       >
                         <img
@@ -813,10 +815,10 @@ export default function About() {
                     02 / OUR HISTORY
                   </span>
                   <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
-                    Chronicles of{" "}
+                    Chronicles of{' '}
                     <span className="font-title italic text-primary-deep">
                       Analog
-                    </span>{" "}
+                    </span>{' '}
                     Craft
                   </h2>
                 </div>
@@ -869,7 +871,10 @@ export default function About() {
                       }}
                     >
                       {HISTORY_DATA.map((item) => (
-                        <article key={item.tabLabel} className="w-full shrink-0">
+                        <article
+                          key={item.tabLabel}
+                          className="w-full shrink-0"
+                        >
                           <div className="aspect-[4/3] w-full overflow-hidden">
                             <img
                               src={item.image}
@@ -899,8 +904,8 @@ export default function About() {
                         onClick={() => setHistoryIndex(idx)}
                         className={`py-gutter-sm px-gutter-md rounded-sm border font-label text-label-mono text-center ${
                           idx === historyIndex
-                            ? "border-primary bg-primary text-on-primary"
-                            : "border-outline-variant bg-surface text-on-surface hover:bg-surface-container"
+                            ? 'border-primary bg-primary text-on-primary'
+                            : 'border-outline-variant bg-surface text-on-surface hover:bg-surface-container'
                         }`}
                       >
                         {item.tabLabel}
@@ -965,7 +970,7 @@ export default function About() {
                   </div>
 
                   <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
-                    Meet{" "}
+                    Meet{' '}
                     <span className="font-title italic text-primary-deep">
                       Julian Mercer
                     </span>
@@ -1043,8 +1048,8 @@ export default function About() {
                           onClick={() => setFounderIndex(idx)}
                           className={`w-6 h-1.5 rounded-full transition-colors duration-state-change ${
                             idx === founderIndex
-                              ? "bg-primary"
-                              : "bg-outline-variant"
+                              ? 'bg-primary'
+                              : 'bg-outline-variant'
                           }`}
                         />
                       ))}
@@ -1060,7 +1065,10 @@ export default function About() {
             id="shop-cta"
             className="relative border-t border-outline-variant bg-surface-container-low overflow-hidden py-section"
           >
-            <div className="flex flex-col gap-gutter-md select-none" aria-hidden="true">
+            <div
+              className="flex flex-col gap-gutter-md select-none"
+              aria-hidden="true"
+            >
               {/* Row 1: Left to Right — CLASSIC */}
               <div className="overflow-hidden whitespace-nowrap">
                 <div className="animate-marquee-ltr flex w-max">
@@ -1074,10 +1082,10 @@ export default function About() {
                           key={i}
                           className="shrink-0 pr-8 font-display text-display-xl-mobile md:text-display-xl text-on-surface uppercase tracking-tight"
                         >
-                          CLASSIC —{" "}
+                          CLASSIC —{' '}
                           <span className="font-title italic text-primary-deep">
                             CLASSIC
-                          </span>{" "}
+                          </span>{' '}
                           —
                         </span>
                       ))}
@@ -1099,10 +1107,10 @@ export default function About() {
                           key={i}
                           className="shrink-0 pr-8 font-title italic text-display-serif-mobile md:text-display-serif text-primary-deep uppercase tracking-tight"
                         >
-                          VINYL —{" "}
+                          VINYL —{' '}
                           <span className="font-display not-italic text-on-surface">
                             VINYL
-                          </span>{" "}
+                          </span>{' '}
                           —
                         </span>
                       ))}
@@ -1124,10 +1132,10 @@ export default function About() {
                           key={i}
                           className="shrink-0 pr-8 font-display text-display-xl-mobile md:text-display-xl text-on-surface uppercase tracking-tight"
                         >
-                          STORE —{" "}
+                          STORE —{' '}
                           <span className="font-title italic text-primary-deep">
                             STORE
-                          </span>{" "}
+                          </span>{' '}
                           —
                         </span>
                       ))}
@@ -1142,7 +1150,7 @@ export default function About() {
               <div className="pointer-events-auto bg-surface border border-outline-variant rounded-full p-gutter-sm shadow-sm flex items-center gap-gutter-sm">
                 <button
                   type="button"
-                  onClick={() => navigate("/Home")}
+                  onClick={() => navigate('/Home')}
                   className="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-primary text-on-primary font-label text-label-lg uppercase tracking-wider transition-transform duration-state-change ease-state-change hover:scale-[1.03] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-surface cursor-pointer"
                 >
                   <span

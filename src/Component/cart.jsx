@@ -1,11 +1,11 @@
-import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { fetchWithAuth } from "../utils/fetchWithAuth";
+import { useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { fetchWithAuth } from '../utils/fetchWithAuth';
 export default function Cart() {
   const navigate = useNavigate();
   const { id } = useParams();
   const [cart_items, setCart_items] = useState(() => {
-    const saved_cart = JSON.parse(localStorage.getItem("cart")) || [];
+    const saved_cart = JSON.parse(localStorage.getItem('cart')) || [];
     return saved_cart.map((item) => ({
       ...item,
       selected: item.selected ?? true,
@@ -23,57 +23,57 @@ export default function Cart() {
         product_id: item._id || item.id,
         title: item.title,
         price: Number(item.price),
-        quantity: Number(item.quantity) || 1
-      }))
+        quantity: Number(item.quantity) || 1,
+      }));
 
-    if (selectedITEM.length === 0){
-      alert("Silahkan memesan suatu barang terlebih dahulu");
+    if (selectedITEM.length === 0) {
+      alert('Silahkan memesan suatu barang terlebih dahulu');
       return;
     }
 
     setIsprocess(true);
     try {
-        let customerName = "Customer CVS";
-        try {
-          const storedUser = JSON.parse(localStorage.getItem("user") || "null");
-          if (storedUser?.name) customerName = storedUser.name;
-        } catch {
-          // fallback ke default jika data user di localStorage rusak
-        }
+      let customerName = 'Customer CVS';
+      try {
+        const storedUser = JSON.parse(localStorage.getItem('user') || 'null');
+        if (storedUser?.name) customerName = storedUser.name;
+      } catch {
+        // fallback ke default jika data user di localStorage rusak
+      }
 
-        const response = await fetchWithAuth("http://localhost:8000/api/orders", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              items: selectedITEM,
-              customer_name: customerName,
-            })
+      const response = await fetchWithAuth('http://localhost:8000/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: selectedITEM,
+          customer_name: customerName,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        const targetProductId = id || selectedITEM[0].product_id;
+        navigate(`/Payment/${targetProductId}/${data.order_id}`, {
+          state: {
+            items: selectedITEM,
+            totalharga: data.total_price ?? totalharga,
+          },
         });
-
-        const data = await response.json();
-
-        if(response.ok){
-          const targetProductId = id || selectedITEM[0].product_id;
-          navigate(`/Payment/${targetProductId}/${data.order_id}`, {
-            state: {
-              items: selectedITEM,
-              totalharga: data.total_price ?? totalharga
-            }
-          });
-        } else {
-            alert(data.message || "Gagal membuat pesanan");
-        }
+      } else {
+        alert(data.message || 'Gagal membuat pesanan');
+      }
     } catch (error) {
-        console.error(error);
-        alert("Terjadi kesalahan server");
+      console.error(error);
+      alert('Terjadi kesalahan server');
     } finally {
-        setIsprocess(false);
+      setIsprocess(false);
     }
   };
 
   const sync_cart = (updated) => {
     setCart_items(updated);
-    localStorage.setItem("cart", JSON.stringify(updated));
+    localStorage.setItem('cart', JSON.stringify(updated));
   };
 
   const handletoggle_selected = (id) => {
@@ -105,7 +105,7 @@ export default function Cart() {
       if (currentID !== id) return item;
       const currentQTY = Number(item.quantity) || 1;
       if (currentQTY <= 1) {
-        alert("Tidak bisa mengurangi produk hingga kurang dari 1");
+        alert('Tidak bisa mengurangi produk hingga kurang dari 1');
         return item;
       }
       return { ...item, quantity: currentQTY - 1 };
@@ -164,7 +164,10 @@ export default function Cart() {
             viewBox="0 0 200 200"
             fill="none"
           >
-            <path d="M200 200 H95 C120 145 155 115 200 100 Z" fill="currentColor" />
+            <path
+              d="M200 200 H95 C120 145 155 115 200 100 Z"
+              fill="currentColor"
+            />
             <path
               d="M200 80 C140 95 95 140 75 200"
               stroke="#c89d54"
@@ -230,8 +233,8 @@ export default function Cart() {
                         aria-label="Select item"
                         className={`w-13 h-13 rounded-full flex items-center justify-center transition cursor-pointer shadow-inner ${
                           item.selected
-                            ? "bg-[#c69749] text-white"
-                            : "bg-[#e7d3b0] border-2 border-[#c69749] text-transparent"
+                            ? 'bg-[#c69749] text-white'
+                            : 'bg-[#e7d3b0] border-2 border-[#c69749] text-transparent'
                         }`}
                       >
                         <svg
@@ -260,7 +263,7 @@ export default function Cart() {
                         className="absolute right-1 w-28 h-28 rounded-full shadow-lg flex items-center justify-center"
                         style={{
                           background:
-                            "repeating-radial-gradient(circle at center, #141414 0px, #141414 2px, #2b2b2b 3px, #141414 4px)",
+                            'repeating-radial-gradient(circle at center, #141414 0px, #141414 2px, #2b2b2b 3px, #141414 4px)',
                         }}
                       >
                         <div className="w-10 h-10 rounded-full bg-[#c89d54] border-2 border-[#2b1a10] flex items-center justify-center">
@@ -301,7 +304,10 @@ export default function Cart() {
                     </div>
 
                     <p className="font-cinzel font-semibold text-lg text-[#2b1a10] whitespace-nowrap px-2">
-                      Rp {Number(item.price * item.quantity).toLocaleString("id-ID")}
+                      Rp{' '}
+                      {Number(item.price * item.quantity).toLocaleString(
+                        'id-ID'
+                      )}
                     </p>
 
                     <div className="hidden lg:block w-[1px] h-28 bg-[#c89d54]/45" />
@@ -343,8 +349,8 @@ export default function Cart() {
               aria-label="Select all items"
               className={`w-10 h-10 rounded-full flex items-center justify-center transition cursor-pointer shadow-inner shrink-0 ${
                 isAllSelected
-                  ? "bg-[#c69749] text-[#2b1a10]"
-                  : "bg-[#3d2618] border-2 border-[#c89d54] text-transparent"
+                  ? 'bg-[#c69749] text-[#2b1a10]'
+                  : 'bg-[#3d2618] border-2 border-[#c89d54] text-transparent'
               }`}
             >
               <svg
@@ -376,7 +382,7 @@ export default function Cart() {
                 Total :
               </span>
               <span className="font-cinzel font-bold text-xl md:text-2xl text-[#e5b869]">
-                Rp {Number(totalharga).toLocaleString("id-ID")}
+                Rp {Number(totalharga).toLocaleString('id-ID')}
               </span>
             </div>
 
@@ -388,7 +394,7 @@ export default function Cart() {
               onClick={order}
               className="px-7 py-2.5 rounded-full bg-[#dfb58d] text-[#2b1a10] font-cinzel font-bold text-base md:text-lg tracking-wider shadow-md hover:brightness-105 active:scale-[0.98] disabled:opacity-45 disabled:cursor-not-allowed transition cursor-pointer"
             >
-              {isprocess ? "Memproses..." : "Checkout"}
+              {isprocess ? 'Memproses...' : 'Checkout'}
             </button>
           </div>
         </div>

@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import axios from "axios";
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import axios from 'axios';
 
 export default function PaymentPaid({ orderData, onClose }) {
   const { orderId, order_id } = useParams();
@@ -15,7 +15,7 @@ export default function PaymentPaid({ orderData, onClose }) {
         .then((res) => {
           setOrder(res.data);
         })
-        .catch((err) => console.error("Gagal ambil data order:", err));
+        .catch((err) => console.error('Gagal ambil data order:', err));
     }
   }, [orderData, activeOrderId]);
 
@@ -24,16 +24,18 @@ export default function PaymentPaid({ orderData, onClose }) {
   }
 
   const formatRupiah = (num) =>
-    "Rp " + Number(num || 0).toLocaleString("id-ID");
+    'Rp ' + Number(num || 0).toLocaleString('id-ID');
 
-  const isMembership = order.items?.some((item) => item.item_type === "membership");
+  const isMembership = order.items?.some(
+    (item) => item.item_type === 'membership'
+  );
 
   const handleClose = () => {
     if (onClose) return onClose();
-    navigate(isMembership ? "/orders" : "/Home", { replace: true });
+    navigate(isMembership ? '/orders' : '/Home', { replace: true });
   };
 
-  const isPaid = order.status?.toLowerCase() === "paid";
+  const isPaid = order.status?.toLowerCase() === 'paid';
 
   // Jika order BELUM paid, jangan tampilkan halaman Paid!
   if (!isPaid) {
@@ -63,10 +65,10 @@ export default function PaymentPaid({ orderData, onClose }) {
             onClick={() =>
               isMembership || productId
                 ? navigate(
-                    `/Payment/${isMembership ? "membership" : productId}/${targetOrderId}`,
+                    `/Payment/${isMembership ? 'membership' : productId}/${targetOrderId}`,
                     { replace: true }
                   )
-                : navigate("/Home", { replace: true })
+                : navigate('/Home', { replace: true })
             }
             className="w-full py-3 rounded-xl bg-[#5c3d2e] text-white font-semibold hover:bg-[#4a3125] transition"
           >
@@ -130,10 +132,10 @@ export default function PaymentPaid({ orderData, onClose }) {
                   className="flex items-center justify-between text-sm text-gray-800"
                 >
                   <span>
-                    {item.item_type === "membership"
-                      ? `${item.title || "Classic Vinyl Club"} (${item.subtitle || "Official Pass • 12 Months"})`
-                      : item.product_id?.title || `Item #${idx + 1}`} ×{" "}
-                    {item.quantity || 1}
+                    {item.item_type === 'membership'
+                      ? `${item.title || 'Classic Vinyl Club'} (${item.subtitle || 'Official Pass • 12 Months'})`
+                      : item.product_id?.title || `Item #${idx + 1}`}{' '}
+                    × {item.quantity || 1}
                   </span>
                   <span>{formatRupiah(item.total)}</span>
                 </div>

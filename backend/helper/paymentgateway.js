@@ -1,23 +1,25 @@
-const axios = require("axios");
+const axios = require('axios');
 
 function basic_auth_header() {
   const secretkey = process.env.XENDIT_KEY;
   if (!secretkey) {
-    throw new Error("secretkey belum terdaftar di .env");
+    throw new Error('secretkey belum terdaftar di .env');
   }
-  const encoded = Buffer.from(`${secretkey}:`).toString("base64");
+  const encoded = Buffer.from(`${secretkey}:`).toString('base64');
   return `Basic ${encoded}`;
 }
-const baseUrl = "http://localhost:5173";
+const baseUrl = 'http://localhost:5173';
 
 async function BCAcreate_VA({ external_id, name, expected_amount }) {
-  const expirationDate = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+  const expirationDate = new Date(
+    Date.now() + 24 * 60 * 60 * 1000
+  ).toISOString();
 
   const { data } = await axios.post(
-    "https://api.xendit.co/callback_virtual_accounts",
+    'https://api.xendit.co/callback_virtual_accounts',
     {
       external_id,
-      bank_code: "BCA",
+      bank_code: 'BCA',
       name,
       is_closed: true,
       is_single_use: true,
@@ -27,7 +29,7 @@ async function BCAcreate_VA({ external_id, name, expected_amount }) {
     {
       headers: {
         Authorization: basic_auth_header(),
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
       },
     }
   );
@@ -46,25 +48,25 @@ async function createQRIS({ external_id, amount }) {
   const expirationDate = new Date(Date.now() + 5 * 60 * 1000).toISOString();
 
   const { data } = await axios.post(
-    "https://api.xendit.co/qr_codes",
+    'https://api.xendit.co/qr_codes',
     {
       reference_id: external_id,
-      type: "DYNAMIC",
-      currency: "IDR",
+      type: 'DYNAMIC',
+      currency: 'IDR',
       amount: Number(amount),
       expiration_date: expirationDate,
     },
     {
       headers: {
         Authorization: basic_auth_header(),
-        "Content-Type": "application/json",
-        "api-version": "2022-07-31",
+        'Content-Type': 'application/json',
+        'api-version': '2022-07-31',
       },
     }
   );
 
   return {
-    method: "QRIS",
+    method: 'QRIS',
     qr_id: data.id,
     reference_id: data.reference_id,
     qr_string: data.qr_string,
@@ -84,29 +86,30 @@ async function createGopay({ external_id, amount, product_id }) {
 
   const payload = {
     reference_id: external_id,
-    currency: "IDR",
+    currency: 'IDR',
     amount: numericAmount,
-    checkout_method: "ONE_TIME_PAYMENT",
-    channel_code: "GOPAY",
+    checkout_method: 'ONE_TIME_PAYMENT',
+    channel_code: 'GOPAY',
     channel_properties: {
-      success_redirect_url:
-        `${baseUrl}/payment-paid/${external_id}`,
-      failure_redirect_url:
-        paymentPageUrl,
-      cancel_redirect_url:
-        paymentPageUrl,
+      success_redirect_url: `${baseUrl}/payment-paid/${external_id}`,
+      failure_redirect_url: paymentPageUrl,
+      cancel_redirect_url: paymentPageUrl,
     },
     metadata: {
       external_id,
     },
   };
 
-  const { data } = await axios.post("https://api.xendit.co/ewallets/charges", payload, {
-    headers: {
-      Authorization: basic_auth_header(),
-      "Content-Type": "application/json",
-    },
-  });
+  const { data } = await axios.post(
+    'https://api.xendit.co/ewallets/charges',
+    payload,
+    {
+      headers: {
+        Authorization: basic_auth_header(),
+        'Content-Type': 'application/json',
+      },
+    }
+  );
 
   const actions = data.actions || {};
   const checkoutUrl =
@@ -116,7 +119,7 @@ async function createGopay({ external_id, amount, product_id }) {
     null;
 
   return {
-    method: "GOPAY",
+    method: 'GOPAY',
     charge_id: data.id,
     reference_id: data.reference_id || external_id,
     checkout_url: checkoutUrl,
@@ -134,14 +137,16 @@ const PAYMENT_HANDLER = {
 };
 
 async function createPayment(method, payload) {
-  const normalizedMethod = String(method || "BCA").toUpperCase();
+  const normalizedMethod = String(method || 'BCA').toUpperCase();
   const handler = PAYMENT_HANDLER[normalizedMethod];
 
   if (!handler) {
-    throw new Error(`Metode pembayaran '${method}' belum didukung (gunakan BCA/QRIS)`);
+    throw new Error(
+      `Metode pembayaran '${method}' belum didukung (gunakan BCA/QRIS)`
+    );
   }
 
   return await handler(payload);
 }
 
-module.exports = { BCAcreate_VA, createQRIS, createPayment, createGopay};
+module.exports = { BCAcreate_VA, createQRIS, createPayment, createGopay };

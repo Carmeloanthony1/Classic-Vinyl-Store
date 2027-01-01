@@ -2,7 +2,7 @@ name: CVS CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ['main']
 
 jobs:
   setup-proyek:
@@ -15,7 +15,13 @@ jobs:
       - name: 2. Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: "24"
+          node-version: '24'
 
       - name: 3. Install dependency
         run: npm ci
+
+      - name: 4. Cek Linting
+        run: npm run lint
+
+      - name: 5. Check formatting (prettier)
+        run: npm run format:check

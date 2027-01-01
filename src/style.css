@@ -1,313 +1,331 @@
 @font-face {
-    font-family: 'Cinzel';
-    src: url(assets/Cinzel.ttf);
+  font-family: 'Cinzel';
+  src: url(assets/Cinzel.ttf);
 }
 
 /* 1. Scoped Reset Universal */
-.gsap-intro-wrapper *, 
-.gsap-intro-wrapper *::before, 
+.gsap-intro-wrapper *,
+.gsap-intro-wrapper *::before,
 .gsap-intro-wrapper *::after {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 /* 2. Isolated Container (Diubah jadi min-height supaya GSAP bisa scroll/pin dengan benar) */
 .gsap-intro-wrapper {
-    background-color: #4a4b46;
-    color: #fcfbf9;
-    font-family: "Cinzel", sans-serif;
-    width: 100%;
-    min-height: 100vh;
-    overflow-x: hidden;
+  background-color: #4a4b46;
+  color: #fcfbf9;
+  font-family: 'Cinzel', sans-serif;
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
 }
 
 .gsap-intro-wrapper .scroll-container {
-    width: 100vw;
-    height: 100vh;
-    overflow: hidden;
-    position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  position: relative;
 }
 
 /* Track horizontal pendorong section */
 .gsap-intro-wrapper .kanan {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    width: 300vw;
-    height: 100vh;
-    will-change: transform;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  width: 300vw;
+  height: 100vh;
+  will-change: transform;
 }
 
 /* KUNCI UTAMA KETAT BIAR NGGAK KEGEPRAK/MENCIUT */
 .gsap-intro-wrapper .opening {
-    width: 100vw !important;
-    height: 100vh !important;
-    flex: 0 0 100vw !important; 
-    position: relative;
-    overflow: visible;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-    padding: 40px 20px;
+  width: 100vw !important;
+  height: 100vh !important;
+  flex: 0 0 100vw !important;
+  position: relative;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 40px 20px;
 }
 
 .gsap-intro-wrapper .opening h1 {
-    font-size: 36px;
-    font-weight: 700;
-    letter-spacing: 2px;
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: 2px;
 }
 
 .gsap-intro-wrapper .animation {
-    position: relative;
-    width: 250px;
-    height: 250px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin: 0 auto;
-    transform: translateX(60px);
+  position: relative;
+  width: 250px;
+  height: 250px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto;
+  transform: translateX(60px);
 }
 
 .gsap-intro-wrapper .album {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    top: -20%;
-    transform: translate(50px);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  top: -20%;
+  transform: translate(50px);
 }
 
-.gsap-intro-wrapper #MJ_COVER, 
+.gsap-intro-wrapper #MJ_COVER,
 .gsap-intro-wrapper #QUEEN_COVER {
-    width: 120%;
-    height: 120%;
-    object-fit: contain;
-    position: absolute;
-    top: 15%;
-    left: 15%;
-    right: 20%;
-    border-radius: 4px;
-    z-index: 3;
+  width: 120%;
+  height: 120%;
+  object-fit: contain;
+  position: absolute;
+  top: 15%;
+  left: 15%;
+  right: 20%;
+  border-radius: 4px;
+  z-index: 3;
 }
 
-.gsap-intro-wrapper .vinyl_mj, 
+.gsap-intro-wrapper .vinyl_mj,
 .gsap-intro-wrapper .vinyl_queen {
-    width: 120%;
-    height: 120%;
-    position: absolute;
-    top: 15%;
-    left: 80%;
-    object-fit: contain;
-    margin: 0 auto;
+  width: 120%;
+  height: 120%;
+  position: absolute;
+  top: 15%;
+  left: 80%;
+  object-fit: contain;
+  margin: 0 auto;
 }
 
 .gsap-intro-wrapper .background {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
 }
 
 .gsap-intro-wrapper .background img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .gsap-intro-wrapper .background::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(ellipse at center, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.85) 100%);
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.55) 0%,
+    rgba(0, 0, 0, 0.85) 100%
+  );
 }
 
-.gsap-intro-wrapper .opening h1, 
-.gsap-intro-wrapper .animation, 
+.gsap-intro-wrapper .opening h1,
+.gsap-intro-wrapper .animation,
 .gsap-intro-wrapper .GSAP-TEXT {
-    position: relative;
-    z-index: 2;
+  position: relative;
+  z-index: 2;
 }
 
 .gsap-intro-wrapper .hero_container {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 40px;
-    width: 100%;
-    max-width: 1100px;
-    z-index: 2;
-    margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  width: 100%;
+  max-width: 1100px;
+  z-index: 2;
+  margin: 0 auto;
 }
 
 .gsap-intro-wrapper .song-container {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    width: 350px;
-    pointer-events: auto;
-    transform: translateX(220px);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  width: 350px;
+  pointer-events: auto;
+  transform: translateX(220px);
 }
 
 .gsap-intro-wrapper .song-container h3 {
-    font-size: 20px;
-    font-weight: 700;
-    width: 450px;
-    color: #fcfbf9;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    transform: translateX(-50px);
+  font-size: 20px;
+  font-weight: 700;
+  width: 450px;
+  color: #fcfbf9;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transform: translateX(-50px);
 }
 
 .gsap-intro-wrapper .song-list {
-    list-style: none;
-    display: flex;
-    gap: 8px;
-    flex-direction: column;
+  list-style: none;
+  display: flex;
+  gap: 8px;
+  flex-direction: column;
 }
 
 .gsap-intro-wrapper .song-item {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    transform: translateX(50px);
-    z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  transform: translateX(50px);
+  z-index: 2;
 }
 
 .gsap-intro-wrapper .song {
-    display: grid;
-    place-items: center;
-    grid-template-columns: 100%;
-    grid-template-rows: 100%;
-    width: 350px;
-    height: 150px;
-    border: 2px solid rgba(255, 255, 255, 0.3);
-    border-radius: 6px;
-    overflow: hidden;
-    transition: border-color 0.4s ease-in-out;
+  display: grid;
+  place-items: center;
+  grid-template-columns: 100%;
+  grid-template-rows: 100%;
+  width: 350px;
+  height: 150px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 6px;
+  overflow: hidden;
+  transition: border-color 0.4s ease-in-out;
 }
 
-.gsap-intro-wrapper .song img, 
+.gsap-intro-wrapper .song img,
 .gsap-intro-wrapper .song h4 {
-    grid-area: 1 / 1;
+  grid-area: 1 / 1;
 }
 
 .gsap-intro-wrapper .song img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top;
-    opacity: 0.8;
-    filter: brightness(0.7) contrast(1.1);
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  opacity: 0.8;
+  filter: brightness(0.7) contrast(1.1);
 }
 
 .gsap-intro-wrapper .song h4 {
-    z-index: 1;
-    color: #fcfbf9;
-    font-size: 18px;
-    justify-self: center;
-    text-align: center;
-    align-self: center;
-    pointer-events: none;
-    margin: 0;
-    opacity: 0.5;
-    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), 
-                filter 0.4s ease-in-out, opacity 0.4s ease-in-out;
+  z-index: 1;
+  color: #fcfbf9;
+  font-size: 18px;
+  justify-self: center;
+  text-align: center;
+  align-self: center;
+  pointer-events: none;
+  margin: 0;
+  opacity: 0.5;
+  transition:
+    transform 0.4s cubic-bezier(0.25, 1, 0.5, 1),
+    filter 0.4s ease-in-out,
+    opacity 0.4s ease-in-out;
 }
 
 .gsap-intro-wrapper .song-item:hover .song {
-    border-color: rgba(255, 255, 255, 1);  
+  border-color: rgba(255, 255, 255, 1);
 }
 
 .gsap-intro-wrapper .song-item:hover .song h4 {
-    filter: brightness(1) contrast(1);
-    opacity: 1;
-    transform: scale(1.05);
+  filter: brightness(1) contrast(1);
+  opacity: 1;
+  transform: scale(1.05);
 }
 
 /* SECTION 3: CTA */
 .gsap-intro-wrapper .opening.cta {
-    position: relative;
-    width: 100vw;
-    height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    overflow: hidden;
-    background-color: #1a1917;
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  background-color: #1a1917;
 }
 
 .gsap-intro-wrapper .cta_container {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    flex-direction: column;
-    align-items: center;    
-    justify-content: center;
-    gap: 2.5rem;
-    padding: 0 2rem;    
-    width: 100%;
-    max-width: 600px;      
-    margin: 0 auto;         
-    margin-top: 32px;
-    transform: none; 
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5rem;
+  padding: 0 2rem;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  margin-top: 32px;
+  transform: none;
 }
 
 .gsap-intro-wrapper .cta_vinyl {
-    position: relative;
-    width: 300px;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    border: 2px solid #d4af37;
-    box-shadow:
-        0 0 10px rgba(212, 175, 55, 0.8),
-        0 0 30px rgba(212, 175, 55, 0.45),
-        0 20px 40px rgba(0, 0, 0, 0.7);
-    overflow: hidden;
-    background: #0d0d0d;
+  position: relative;
+  width: 300px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid #d4af37;
+  box-shadow:
+    0 0 10px rgba(212, 175, 55, 0.8),
+    0 0 30px rgba(212, 175, 55, 0.45),
+    0 20px 40px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+  background: #0d0d0d;
 }
 
 .gsap-intro-wrapper .cta_vinyl_img {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 130%;
-    height: 130%;
-    max-width: none;
-    object-fit: contain;
-    transform: translate(-50%, -50%);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 130%;
+  height: 130%;
+  max-width: none;
+  object-fit: contain;
+  transform: translate(-50%, -50%);
 }
 
 .gsap-intro-wrapper .cta_button {
-    display: inline-block;
-    padding: 1.2rem 3.5rem;
-    font-family: 'Cinzel', 'Georgia', serif;
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: #f7e7ce;
-    text-decoration: none;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    text-align: center;
-    background: linear-gradient(180deg, #5c2c16 0%, #3b1a0e 50%, #240f07 100%);
-    border: 2px solid #d4af37;
-    border-radius: 50px;
-    box-shadow: inset 0 2px 4px rgba(255, 235, 170, 0.4),
-                inset 0 -2px 4px rgba(0, 0, 0, 0.8),
-                0 10px 25px rgba(0, 0, 0, 0.7),
-                0 0 15px rgba(212, 175, 55, 0.2);
-    cursor: pointer;
-    backdrop-filter: blur(4px);
+  display: inline-block;
+  padding: 1.2rem 3.5rem;
+  font-family: 'Cinzel', 'Georgia', serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #f7e7ce;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  text-align: center;
+  background: linear-gradient(180deg, #5c2c16 0%, #3b1a0e 50%, #240f07 100%);
+  border: 2px solid #d4af37;
+  border-radius: 50px;
+  box-shadow:
+    inset 0 2px 4px rgba(255, 235, 170, 0.4),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.8),
+    0 10px 25px rgba(0, 0, 0, 0.7),
+    0 0 15px rgba(212, 175, 55, 0.2);
+  cursor: pointer;
+  backdrop-filter: blur(4px);
 }
 
 @keyframes gold-pulse {
-    0%, 100% { box-shadow: 0 0 10px rgba(212,175,55,.7), 0 0 26px rgba(212,175,55,.35), 0 20px 40px rgba(0,0,0,.7); }
-    50%      { box-shadow: 0 0 14px rgba(212,175,55,1),  0 0 40px rgba(212,175,55,.6),  0 20px 40px rgba(0,0,0,.7); }
+  0%,
+  100% {
+    box-shadow:
+      0 0 10px rgba(212, 175, 55, 0.7),
+      0 0 26px rgba(212, 175, 55, 0.35),
+      0 20px 40px rgba(0, 0, 0, 0.7);
+  }
+  50% {
+    box-shadow:
+      0 0 14px rgba(212, 175, 55, 1),
+      0 0 40px rgba(212, 175, 55, 0.6),
+      0 20px 40px rgba(0, 0, 0, 0.7);
+  }
 }
 
 #detail {
-  overflow : hidden;
+  overflow: hidden;
 }

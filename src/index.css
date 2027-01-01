@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @font-face {
   font-family: cinzel;
@@ -6,7 +6,7 @@
 }
 
 @theme {
-  --font-cinzel: "cinzel", serif;
+  --font-cinzel: 'cinzel', serif;
 
   /* Stitch Classic Vinyl Store — Design System Tokens */
   --color-warm-cream: #faf6f0;
@@ -14,18 +14,18 @@
   --color-warm-sand: #b59473;
   --color-surface: #faf6f0;
   --color-on-surface: #3b2f25;
-  --color-surface-container-low: #F3DFD0;
-  --color-surface-container: #EFE0D4;
+  --color-surface-container-low: #f3dfd0;
+  --color-surface-container: #efe0d4;
   --color-on-surface-variant: #524439;
   --color-primary: #b59473;
   --color-on-primary: #241911;
-  --color-primary-deep: #5B4227;
-  --color-on-primary-deep: #FFFBFF;
-  --color-outline: #80756B;
-  --color-outline-variant: #D2C4B9;
-  --color-espresso-90: #F3DFD0;
-  --color-espresso-80: #D6C3B5;
-  --color-espresso-20: #3A2E24;
+  --color-primary-deep: #5b4227;
+  --color-on-primary-deep: #fffbff;
+  --color-outline: #80756b;
+  --color-outline-variant: #d2c4b9;
+  --color-espresso-90: #f3dfd0;
+  --color-espresso-80: #d6c3b5;
+  --color-espresso-20: #3a2e24;
 
   --radius-none: 0px;
   --radius-sm: 4px;
@@ -42,11 +42,11 @@
   --spacing-section: 80px;
   --spacing-page-margin: 32px;
 
-  --font-display: "Afacad Flux", sans-serif;
-  --font-headline: "Afacad Flux", sans-serif;
-  --font-title: "Playfair", serif;
-  --font-body: "Afacad Flux", sans-serif;
-  --font-label: "Afacad Flux", sans-serif;
+  --font-display: 'Afacad Flux', sans-serif;
+  --font-headline: 'Afacad Flux', sans-serif;
+  --font-title: 'Playfair', serif;
+  --font-body: 'Afacad Flux', sans-serif;
+  --font-label: 'Afacad Flux', sans-serif;
 
   --text-display-xl: 72px;
   --text-display-xl--line-height: 76px;

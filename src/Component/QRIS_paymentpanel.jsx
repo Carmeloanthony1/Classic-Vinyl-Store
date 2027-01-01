@@ -1,20 +1,19 @@
 import { useEffect, useState } from 'react';
-import { QRCodeSVG } from "qrcode.react";
-import { fetchWithAuth } from "../utils/fetchWithAuth";
+import { QRCodeSVG } from 'qrcode.react';
+import { fetchWithAuth } from '../utils/fetchWithAuth';
 
 export default function QRIS_paymentpanel({
-    orderId, 
-    totalAmount,
-    initialPaymentInfo = null,
-    onPaymentCreated,
-    apiBaseUrl = "http://localhost:8000/api",
+  orderId,
+  totalAmount,
+  initialPaymentInfo = null,
+  onPaymentCreated,
+  apiBaseUrl = 'http://localhost:8000/api',
 }) {
-
   const [qrisInfo, setQrisInfo] = useState(() =>
     initialPaymentInfo?.qr_string ? initialPaymentInfo : null
   );
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const [remainingSec, setRemainingSec] = useState(null);
 
   const activeQrisInfo =
@@ -26,7 +25,10 @@ export default function QRIS_paymentpanel({
 
     const updateTimer = () => {
       const targetTime = new Date(expDate).getTime();
-      const diffTime_sec = Math.max(0, Math.floor((targetTime - Date.now()) / 1000));
+      const diffTime_sec = Math.max(
+        0,
+        Math.floor((targetTime - Date.now()) / 1000)
+      );
       setRemainingSec(diffTime_sec);
     };
 
@@ -36,26 +38,29 @@ export default function QRIS_paymentpanel({
   }, [expDate]);
 
   async function handleCreateQris() {
-    setError("");
+    setError('');
     setLoading(true);
     try {
-      const res = await fetchWithAuth(`${apiBaseUrl}/orders/${orderId}/pay-qris`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          order_id: orderId,
-          payment_method: "QRIS",
-        }),
-      });
+      const res = await fetchWithAuth(
+        `${apiBaseUrl}/orders/${orderId}/pay-qris`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            order_id: orderId,
+            payment_method: 'QRIS',
+          }),
+        }
+      );
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || "Gagal membuat QRIS");
+        throw new Error(data.message || 'Gagal membuat QRIS');
       }
       const paymentInfo = data.payment_info || data;
       setQrisInfo(paymentInfo);
       onPaymentCreated?.(paymentInfo);
     } catch (err) {
-      setError(err.message || "Terjadi kesalahan saat membuat QRIS");
+      setError(err.message || 'Terjadi kesalahan saat membuat QRIS');
     } finally {
       setLoading(false);
     }
@@ -64,27 +69,29 @@ export default function QRIS_paymentpanel({
   const effectiveRemainingSec = expDate ? remainingSec : 0;
 
   const formatTime = (sec) => {
-    if (sec === null) return "00:00";
-    const minute = String(Math.floor(sec/60)).padStart(2, "0");
-    const second = String(sec % 60).padStart(2, "0");
+    if (sec === null) return '00:00';
+    const minute = String(Math.floor(sec / 60)).padStart(2, '0');
+    const second = String(sec % 60).padStart(2, '0');
     return `${minute}:${second}`;
   };
 
-  const amount = Number(activeQrisInfo?.expected_amount ?? totalAmount ?? 0).toLocaleString("id-ID");
+  const amount = Number(
+    activeQrisInfo?.expected_amount ?? totalAmount ?? 0
+  ).toLocaleString('id-ID');
 
   return (
     <div className="mt-4 space-y-3">
       {!activeQrisInfo && (
         <div className="flex flex-col gap-4 bg-white p-5 rounded-2xl border border-[#e5c5a3] shadow-sm">
-        <button
-          type="button"
-          onClick={handleCreateQris}
-          disabled={loading}
-          className="w-full bg-[#dfb58d] hover:bg-[#cda37b] disabled:opacity-60 text-white font-bold text-lg py-3.5 rounded-xl transition-all shadow-md cursor-pointer"
-        >
-          {loading ? "Membuat Pembayaran via QRIS..." : "Bayar dengan QRIS"}
-        </button>
-      </div>
+          <button
+            type="button"
+            onClick={handleCreateQris}
+            disabled={loading}
+            className="w-full bg-[#dfb58d] hover:bg-[#cda37b] disabled:opacity-60 text-white font-bold text-lg py-3.5 rounded-xl transition-all shadow-md cursor-pointer"
+          >
+            {loading ? 'Membuat Pembayaran via QRIS...' : 'Bayar dengan QRIS'}
+          </button>
+        </div>
       )}
 
       {error && (
@@ -125,7 +132,8 @@ export default function QRIS_paymentpanel({
                 </div>
               )}
               <div className="text-xs text-[#6e5d4f]">
-                Total Tagihan: <strong className="text-[#3b2f25]">Rp {amount}</strong>
+                Total Tagihan:{' '}
+                <strong className="text-[#3b2f25]">Rp {amount}</strong>
               </div>
             </div>
           )}
@@ -133,5 +141,4 @@ export default function QRIS_paymentpanel({
       )}
     </div>
   );
-  
 }

@@ -1,23 +1,23 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { fetchWithAuth } from "../utils/fetchWithAuth";
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { fetchWithAuth } from '../utils/fetchWithAuth';
 
 const BENEFITS = [
-  "10% Off All Records & Merchandise",
-  "Exclusive Early Access to Rare Drops",
-  "Member-Only Free Shipping on Orders",
+  '10% Off All Records & Merchandise',
+  'Exclusive Early Access to Rare Drops',
+  'Member-Only Free Shipping on Orders',
 ];
 
 const MEMBERSHIP_PLAN = {
-  badge: "Official Pass",
-  name: "Classic Vinyl Club",
+  badge: 'Official Pass',
+  name: 'Classic Vinyl Club',
   price: 149000,
-  period: "/ year",
-  equivalent: "Only Rp 12.400 / month",
+  period: '/ year',
+  equivalent: 'Only Rp 12.400 / month',
   summary: [
-    { label: "Duration", value: "12 Months" },
-    { label: "Member Card", value: "Digital & Physical" },
-    { label: "Renewal", value: "Cancel Anytime" },
+    { label: 'Duration', value: '12 Months' },
+    { label: 'Member Card', value: 'Digital & Physical' },
+    { label: 'Renewal', value: 'Cancel Anytime' },
   ],
 };
 
@@ -43,38 +43,38 @@ function GoldCheckIcon() {
 export default function Member() {
   const navigate = useNavigate();
   const [joining, setJoining] = useState(false);
-  const [joinError, setJoinError] = useState("");
+  const [joinError, setJoinError] = useState('');
 
-  const formattedPrice = `Rp ${MEMBERSHIP_PLAN.price.toLocaleString("id-ID")}`;
+  const formattedPrice = `Rp ${MEMBERSHIP_PLAN.price.toLocaleString('id-ID')}`;
 
   const handleJoin = async () => {
-    if (!localStorage.getItem("access_token")) {
-      navigate("/Login");
+    if (!localStorage.getItem('access_token')) {
+      navigate('/Login');
       return;
     }
 
     setJoining(true);
-    setJoinError("");
+    setJoinError('');
     try {
-      const response = await fetchWithAuth("http://localhost:8000/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      const response = await fetchWithAuth('http://localhost:8000/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          items: [{ item_type: "membership", quantity: 1 }],
+          items: [{ item_type: 'membership', quantity: 1 }],
         }),
       });
 
       if (response.status === 401) {
-        navigate("/Login");
+        navigate('/Login');
         return;
       }
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.order_id) {
-        throw new Error(data.message || "Gagal membuat order membership.");
+        throw new Error(data.message || 'Gagal membuat order membership.');
       }
       navigate(`/Payment/membership/${data.order_id}`);
     } catch (error) {
-      setJoinError(error.message || "Gagal membuat order membership.");
+      setJoinError(error.message || 'Gagal membuat order membership.');
     } finally {
       setJoining(false);
     }
@@ -124,7 +124,10 @@ export default function Member() {
             fill="none"
             aria-hidden="true"
           >
-            <path d="M200 200 H95 C120 145 155 115 200 100 Z" fill="currentColor" />
+            <path
+              d="M200 200 H95 C120 145 155 115 200 100 Z"
+              fill="currentColor"
+            />
             <path
               d="M200 80 C140 95 95 140 75 200"
               stroke="#c89d54"
@@ -218,7 +221,9 @@ export default function Member() {
                       className="flex items-center gap-3 text-[#2b1a10]"
                     >
                       <GoldCheckIcon />
-                      <span className="font-medium leading-snug">{benefit}</span>
+                      <span className="font-medium leading-snug">
+                        {benefit}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -280,11 +285,14 @@ export default function Member() {
                     disabled={joining}
                     className="w-full py-3 px-6 rounded-full bg-[#2b1a10] text-[#f9ebd2] border border-[#c89d54]/80 font-cinzel font-bold text-sm md:text-base tracking-[0.16em] uppercase shadow-[0_2px_6px_rgba(43,26,16,0.16)] hover:bg-[#3e2618] disabled:opacity-60 active:scale-[0.99] transition cursor-pointer"
                   >
-                    {joining ? "Creating Order..." : "Join Now"}
+                    {joining ? 'Creating Order...' : 'Join Now'}
                   </button>
 
                   {joinError ? (
-                    <p role="alert" className="text-center text-xs text-[#8b2f20] bg-[#fffdf9] border border-[#c89d54]/70 rounded-lg px-3 py-1.5">
+                    <p
+                      role="alert"
+                      className="text-center text-xs text-[#8b2f20] bg-[#fffdf9] border border-[#c89d54]/70 rounded-lg px-3 py-1.5"
+                    >
                       {joinError}
                     </p>
                   ) : (
