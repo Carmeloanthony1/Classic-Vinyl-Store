@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 const HISTORY_DATA = [
   {
@@ -214,7 +215,7 @@ export default function About() {
   const [founderIndex, setFounderIndex] = useState(0);
 
   // Part 5: CTA feedback
-  const [ctaOpen, setCtaOpen] = useState(false);
+  const navigate = useNavigate();
 
   // Prevent scrollbars while fullscreen intro is active
   useEffect(() => {
@@ -1143,8 +1144,8 @@ export default function About() {
               <div className="pointer-events-auto bg-surface border border-outline-variant rounded-full p-gutter-sm shadow-sm flex items-center gap-gutter-sm">
                 <button
                   type="button"
-                  onClick={() => setCtaOpen(true)}
-                  className="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-primary text-on-primary font-label text-label-lg uppercase tracking-wider transition-transform duration-state-change ease-state-change hover:scale-[1.03] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-surface"
+                  onClick={() => navigate("/Home")}
+                  className="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-primary text-on-primary font-label text-label-lg uppercase tracking-wider transition-transform duration-state-change ease-state-change hover:scale-[1.03] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-surface cursor-pointer"
                 >
                   <span
                     className="material-symbols-outlined text-[20px]"
@@ -1156,17 +1157,6 @@ export default function About() {
                 </button>
               </div>
             </div>
-
-            {ctaOpen && (
-              <div className="mt-gutter-lg max-w-md mx-auto bg-surface border border-primary rounded-md px-gutter-lg py-gutter-md text-center">
-                <p className="font-body text-body-md text-on-surface">
-                  Opening our curated vinyl catalog —{" "}
-                  <span className="font-title italic text-primary-deep">
-                    4,200+ pressings ready to spin.
-                  </span>
-                </p>
-              </div>
-            )}
           </section>
         </main>
 

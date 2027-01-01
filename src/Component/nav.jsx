@@ -109,7 +109,7 @@ export default function Nav(){
           <Link to="/Home">Product</Link>
         </li>
         <li className="text-[#a58141] font-bold cursor-pointer">
-          <Link to="/">About</Link>
+          <Link to="/about">About</Link>
         </li>
         <li className="relative text-[#a58141] font-bold cursor-pointer">
           <Link to="/orders" className="relative inline-flex items-center">
