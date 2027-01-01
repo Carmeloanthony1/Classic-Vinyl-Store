@@ -209,7 +209,7 @@ export default function About() {
 
   // Part 3: History slider + typewriter
   const [historyIndex, setHistoryIndex] = useState(0);
-  const [typedText, setTypedText] = useState(HISTORY_DATA[0].text);
+  const [typedState, setTypedState] = useState({ index: 0, count: 0 });
 
   // Part 4: Founder slider
   const [founderIndex, setFounderIndex] = useState(0);
@@ -234,8 +234,6 @@ export default function About() {
 
   useEffect(() => {
     if (prefersReducedMotion()) {
-      setVinylPlaying(true);
-      setIntroStage("done");
       return;
     }
 
@@ -448,17 +446,13 @@ export default function About() {
   useEffect(() => {
     const fullText = HISTORY_DATA[historyIndex].text;
     const totalChars = fullText.length;
-    if (totalChars === 0) {
-      setTypedText("");
-      return;
-    }
+    if (totalChars === 0) return;
 
-    setTypedText("");
     const intervalMs = Math.max(10, Math.floor(1500 / totalChars));
     let idx = 0;
     const typeTimer = setInterval(() => {
       idx += 1;
-      setTypedText(fullText.slice(0, idx));
+      setTypedState({ index: historyIndex, count: idx });
       if (idx >= totalChars) {
         clearInterval(typeTimer);
       }
@@ -476,6 +470,10 @@ export default function About() {
   }, [founderIndex]);
 
   const currentHistory = HISTORY_DATA[historyIndex];
+  const typedText =
+    currentHistory.text.length === 0 || typedState.index !== historyIndex
+      ? ""
+      : currentHistory.text.slice(0, typedState.count);
 
   return (
     <div className="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
