@@ -1,4 +1,4 @@
-name: Coba CI Pertama
+name: CVS CI
 
 on:
   push:
