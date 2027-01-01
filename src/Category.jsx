@@ -33,10 +33,19 @@ export default function Category(){
     }, [category, search_params]);
     return (
         <div className="w-full min-h-screen flex flex-col gap-8 p-8 font-cinzel text-[#a58141] bg-[#ffffff]">
-            <div className="grid grid-cols-3 items-center w-full">
-                <h1 className="text-4xl justify-self-start">Category : {category}</h1>
-                <div className="flex justify-self-center w-full">
-                    <Search/>
+            <div className="flex flex-col gap-4 w-full">
+                <Link
+                    to="/Home"
+                    className="inline-flex w-fit items-center gap-2 rounded-full border border-[#c89d54]/70 bg-[#fffdf9] px-4 py-1.5 text-sm font-bold uppercase tracking-wider text-[#a58141] transition-colors duration-200 hover:border-[#8B6B4A] hover:bg-[#f9ebd2] hover:text-[#2b1a10]"
+                >
+                    <span aria-hidden="true">&larr;</span>
+                    <span>Back to Home</span>
+                </Link>
+                <div className="grid grid-cols-3 items-center w-full">
+                    <h1 className="text-4xl justify-self-start">Category : {category}</h1>
+                    <div className="flex justify-self-center w-full">
+                        <Search/>
+                    </div>
                 </div>
             </div>
             <div>
