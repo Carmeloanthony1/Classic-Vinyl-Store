@@ -8,7 +8,7 @@ export default function Home(){
     const [error, setError] = useState(false);
     
     const navigate = useNavigate();
-    const location = useLocation(); 
+    const location = useLocation();
 
     useEffect(() => {
         const params = new URLSearchParams(location.search);
@@ -101,12 +101,16 @@ export default function Home(){
                 {/* CATEGORY SECTION */}
                 <div className="w-full h-20 text-[#a58141] flex flex-row justify-between items-center px-8 text-3xl mt-8">
                     <span className="font-bold">Shop by Categories</span>
-                    <div className="flex flex-row gap-2 cursor-pointer select-none hover:text-[#8B6B4A] transition">
+                    <button
+                        type="button"
+                        onClick={() => navigate("/categories")}
+                        className="flex flex-row items-center gap-2 cursor-pointer select-none hover:text-[#8B6B4A] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c89d54] rounded-md"
+                    >
                         <span>All Categories</span>
                         <svg className="w-7 h-7 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
                             <path d="M598.6 342.6C611.1 330.1 611.1 309.8 598.6 297.3L470.6 169.3C458.1 156.8 437.8 156.8 425.3 169.3C412.8 181.8 412.8 202.1 425.3 214.6L498.7 288L64 288C46.3 288 32 302.3 32 320C32 337.7 46.3 352 64 352L498.7 352L425.3 425.4C412.8 437.9 412.8 458.2 425.3 470.7C437.8 483.2 458.1 483.2 470.6 470.7L598.6 342.7z"/>
                         </svg>
-                    </div>
+                    </button>
                 </div>
 
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 p-8 w-full">
