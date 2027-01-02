@@ -116,3 +116,24 @@ test('200, order membership 1 item di kunci dengan hargfa 149000', async (t) => 
   assert.equal(res.body.total_price, 149000);
   assert.equal(res.body.member_id, 'MEM-ABC12345678');
 });
+
+test('404, jika produk tidak di temukan di Database', async (t) => {
+    const findMock = mock.method(Product, 'find', async() => []);
+
+    t.after(() => {
+        findMock.mock.restore();
+    });
+
+    const req = {
+        user: { id: 'user-123' },
+        body: { 
+            items: [{ product_id: '65f000000000000000000099', quantity: 1 }],
+        },
+    };
+
+    const res = createMockResponse();
+    await orderHandler(req, res);
+
+    assert.equal(res.statusCode, 404);
+    assert.deepEqual(res.body, { message: 'Barang tidak di temukan' });
+});
