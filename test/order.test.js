@@ -55,3 +55,61 @@ test('400 jika items kosong atau bukan array', async () => {
     }
 });
 
+test('400, jika order membership lebih dari 1 item', async () => {
+    const req = {
+        user: { id: 'user-123' },
+        body: {
+            items: [
+                { items_type: 'membership', quantity: 1 },
+                { items_type: 'product', product_id : '65f000000000000000000001', quantity: 1 },
+            ],
+        },
+    };
+    const res = createMockResponse();
+    await orderHandler(req, res);
+
+    assert.equal(res.statusCode, 400);
+    assert.deepEqual(res.body, {
+        message: "Membership order harus berisi satu item",
+    });
+});
+
+test('200, order membership 1 item di kunci dengan hargfa 149000', async (t) => {
+    const saveMock = mock.method(Order.prototype, 'save', async function () {
+        return this;
+    });
+
+    const memberMock = mock.method(
+        membershipHelper,
+        'ensureMemberForUser',
+        async () => ({ member_id: 'MEM-ABC12345678' })
+    );
+
+    t.after(() => {
+        saveMock.mock.restore();
+        memberMock.mock.restore();
+    });
+
+    const req = {
+        user: { id: 'user-123' },
+        body: {
+        items: [
+            {
+            item_type: 'membership',
+            price: 500, // harga dari client harus diabaikan
+            quantity: 5,
+            },
+        ],
+        },
+    };
+
+    const res = createMockResponse();
+
+    await orderHandler(req, res);
+
+    assert.equal(memberMock.mock.callCount(), 1);
+    assert.equal(saveMock.mock.callCount(), 1);
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.total_price, 149000);
+    assert.equal(res.body.member_id, 'MEM-ABC12345678');
+})
