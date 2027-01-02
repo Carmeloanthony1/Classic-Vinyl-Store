@@ -841,6 +841,7 @@ router.get(
 );
 
 module.exports = {
-  router, verifyXenditToken, 
-  Order
+  router,
+  verifyXenditToken,
+  Order,
 };
