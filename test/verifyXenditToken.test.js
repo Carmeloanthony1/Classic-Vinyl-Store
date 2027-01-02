@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'assert';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { verifyXenditToken } = require('../backend/routes/routes.js');
 
 function createMockResponse() {
     return {
@@ -49,7 +52,7 @@ test("Status 401, jika XENDIT_CALLBACK_TOKEN tidak sesuai sama di ENV", () => {
 });
 
 test("Status 200, jika XENDIT_CALLBACK_TOKEN sesuai dengan di ENV", () => {
-    process.end.XENDIT_CALLBACK_TOKEN = "rahasia env";
+    process.env.XENDIT_CALLBACK_TOKEN = "rahasia env";
     let nextCalled = false;
     const res = createMockResponse();
 
@@ -57,6 +60,6 @@ test("Status 200, jika XENDIT_CALLBACK_TOKEN sesuai dengan di ENV", () => {
         nextCalled = true;
     });
 
-    assert.equal(res.statusCode, 200);
-    assert.eqyak(nextCalled, true);
+    assert.equal(nextCalled, true);
+    assert.equal(res.statusCode, null);
 });
