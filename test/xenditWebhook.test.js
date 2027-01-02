@@ -1,39 +1,11 @@
 import test, { mock } from 'node:test';
 import assert from 'node:assert';
 import { createRequire } from 'node:module';
-import { error } from 'node:console';
 
 const require = createRequire(import.meta.url);
 const routeModule = require('../backend/routes/routes.js');
+const { Order } = require('../backend/routes/routes.js');
 const router = routeModule.router;
-
-const order_schema = new mongoose.Schema({
-  order_id: { type: String, index: true, unique: true },
-  user_id: String,
-  items: [
-    {
-      item_type: {
-        type: String,
-        enum: ['product', 'membership'],
-        default: 'product',
-      },
-      product_id: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Product',
-        default: null,
-      },
-      title: String,
-      subtitle: String,
-      quantity: Number,
-      price: Number,
-      total: Number,
-    },
-  ],
-  total_price: Number,
-  payment_info: payment_info,
-  status: { type: String, default: 'Pending' },
-  created: { type: Date, default: Date.now },
-});
 
 function getWebhookHandler(){
     const layer = router.stack.find(
@@ -70,3 +42,37 @@ function createMockResponse() {
         },
     };
 };
+
+const webhookHandler = getWebhookHandler();
+
+test('400, jika payload tidak ada OrderID', async () => {
+    const req = { body : { status: "PAID" }};
+    const res = createMockResponse();
+
+    await webhookHandler(req, res);
+
+    assert.equal(res.statusCode, 400);
+    assert.deepEqual(res.body, { message : 'Payload tidak lengkap' });
+});
+
+test('404, jika orderID tidak di temukan', async (t) => {
+    const findOneMock = mock.method(Order, 'findOne', () => null);
+    t.after(() => findOneMock.mock.restore());
+
+    const req = {
+        body : {
+            external_id: 'no-order-found',
+            status: 'PAID',
+            paid_amount: 1000000,
+        },
+    };
+
+    const res = createMockResponse();
+    await webhookHandler(req, res);
+
+    assert.equal(findOneMock.mock.callCount(), 1);
+    //dia cari 1 yang sesuai
+    assert.equal(res.statusCode, 404);
+    assert.deepEqual(res.body, { message: 'Order tidak ditemukan' });   
+    //pakai .deepEqual saat anda perlu memasukan parameter terkhusus yang perlu detail
+});
