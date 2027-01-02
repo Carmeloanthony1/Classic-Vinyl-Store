@@ -1,6 +1,7 @@
 import test, { mock } from 'node:test';
 import assert from 'node:assert';
 import { createRequire } from 'node:module';
+import { find } from '../backend/models/User';
 
 const require = createRequire(import.meta.url);
 const routeModule = require('../backend/routes/routes');
@@ -136,4 +137,43 @@ test('404, jika produk tidak di temukan di Database', async (t) => {
 
     assert.equal(res.statusCode, 404);
     assert.deepEqual(res.body, { message: 'Barang tidak di temukan' });
+});
+
+test('200, quantity 0/negatif/string kosong dipaksa minimal 1 dan total_price dari Database', async (t) => {
+    const dbPrice =  75000;
+    const product_id = "65f000000000000000000001";
+
+    const findMock = mock.method(Product, 'find', async () => [
+        { _id: product_id, price: dbPrice },
+    ]);
+
+    const saveMock = mock.method(Order.prototype, 'save', async function () {
+        return this;
+    });
+
+    t.after(() => {
+        findMock.mock.restore();
+        saveMock.mock.restore();
+    });
+
+    for (const badQty of [0, -3, '', Number.NaN]) {
+    const req = {
+      user: { id: 'user-123' },
+      body: {
+        items: [
+          {
+            product_id: prodId,
+            price: 1, // diabaikan, pakai harga dari DB
+            quantity: badQty,
+          },
+        ],
+      },
+    };
+    const res = createMockResponse();
+
+    await orderHandler(req, res);
+
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.total_price, dbPrice * 1);
+  }
 });
